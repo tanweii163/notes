@@ -269,4 +269,4 @@ MedRSI 的 discovery/registration 两级门控正是「验证层级」的实例�
 - **2026-08-25**：收录论文⑤（Applying Anthropic Primitives at Large Enterprises，企业治理架构阅读笔记）；补录论文④（LoopsBench）进目录索引
 - **2026-09-23**：收录论文⑥（Graph Engineering in the Era of LLM Agents，系统智能 + 全文范式框架阅读笔记 + 6 张自绘示意图）
 - **2026-09-23**：收录论文⑦（Recursive Self-Improvement in AI，RSI 全谱系综述阅读笔记 + 9 张自绘 SVG 示意图 + 8 张速查表）
-- **2026-10-23**：收录论文⑧（MedRSI，医学域 RSI 实例阅读笔记；TeX 源码与 PDF 归档于 `agent-harness-survey/papers/2609.24838*`）
+- **2026-10-23**：收录论文⑧（MedRSI，医学域 RSI 实例阅读笔记；TeX 源码与 PDF 归档于 `agent-reading-notes/papers/2609.24838*`）
