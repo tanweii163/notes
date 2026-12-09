@@ -17,6 +17,7 @@
 | 6 | **Graph Engineering in the Era of LLM Agents** — Feng 等 (2026) | 系统智能与图工程 ✅ | [完整阅读笔记 →](./reading-notes-graph-engineering/) |
 | 7 | **Recursive Self-Improvement in AI** — Chen 等 (2026) | RSI 全谱系综述 ✅ | [完整阅读笔记 →](./reading-notes-rsi-verification-hierarchy/) |
 | 8 | **MedRSI** — Wu 等 (2026) | 医学域 RSI 实例 ✅ | [完整阅读笔记 →](./reading-notes-medrsi/) |
+| 9 | **Letting Models Manage Their Own Context** — Devoto 等 (2026, NVIDIA) | 上下文管理决策权归属 ✅ | [完整阅读笔记 →](./reading-notes-model-managed-context/) |
 
 ---
 
@@ -262,6 +263,60 @@ MedRSI 的 discovery/registration 两级门控正是「验证层级」的实例�
 
 ---
 
+## 论文 ⑨：Letting Models Manage Their Own Context — Where We Stand
+
+> **视角：** 今天所有 harness 都在替模型管上下文：窗口满了就自动摘要（harness-driven）。这篇（NVIDIA，用自家 NOOA harness）把这件事做成受控对比——**把压缩权通过 context API 交给模型自己**（model-driven），在 8K–512K 预算、两个 benchmark、四个模型上横量。
+>
+> **核心架构：** `collapse(区间, 摘要)` 的区间替换 API + **原文归档可按 tag 回取**（压缩从「信息丢失」变成「信息搬运」）；对照基线是 harness 在 80% 阈值压缩、保留最近 10 个事件。
+>
+> **最有价值的发现：** 收益完全由 **context pressure（任务需要量 ÷ 窗口容量）** 决定——紧预算下 GPT-6.1 Sol 在 OfficeQA Pro v2 上 21%→56%，而任务用不满窗口的 MLE-bench 上几乎无效。更狠的是**采纳率会骗人**：采纳最高的 DeepSeek（53%）收益≈0，采纳最低的 Opus（4%）交权后反而**倒退** 15 分以上。
+
+[查看完整阅读笔记 →](./reading-notes-model-managed-context/)
+
+### 一句话
+
+上下文压缩的决策权该不该交给模型？答案取决于模型会不会用——而**"会不会用"要用三个指标合看：采纳率 × 压缩力度 × 回取率**，任何单一指标都会给出相反的结论。
+
+### 核心框架
+
+**两种上下文管理模式：**
+
+| | harness-driven（今日主流） | model-driven（本文所测） |
+|---|---|---|
+| 何时压 | harness 阈值（实验用 80%） | 模型自己决定 |
+| 压哪段 | harness 启发式 | 模型选区间（`collapse`） |
+| 原文 | 丢弃，不可回取 | **归档，可按 tag 取回** |
+| 额外信号 | 无 | 活的用量指示器 + 85% 阈值指令 + pressure warning |
+
+**四个模型的行为画像（论文 Fig.4/5 + 收益读图）：**
+
+| 模型 | 采纳率 | 压缩力度 | 回取率 | 收益（32K, OfficeQA Pro v2） |
+|:-:|:-:|:-:|:-:|---|
+| GPT-6.1 Sol | 42% | **3.7×** | **19%** | **21% → 56%** |
+| Kimi K3 | 45% | 2.1× | 7% | 41% → 43%（输入 token −41%） |
+| DeepSeek V4 Pro | **53%** | 1.8× | **3%** | ≈0（会用但没用好） |
+| Claude Opus 5.5 | **4%** | 1.5× | 14% | **倒退 15 分以上**（根本不会用） |
+
+**三层分工（本文比一般 harness 论文多出来的那一半）：** 决策层在模型、执行层在 harness、成本层在推理引擎——上下文变短 ≠ 推理变便宜，因为编辑历史会打断 prefix cache；复用未改变后缀的 KV cache 可省 4–15% prefill。
+
+### 金句
+
+> *"While simple, this approach can be lossy and lead to loss of key task-relevant information in the model's context."*
+>
+> *"Model-driven context management can push the accuracy-efficiency frontier."*
+>
+> *"Giving models control over their own context can improve accuracy and often reduces input tokens, especially at tight budgets, but the benefit depends heavily on the model."*
+
+### 与论文①的呼应
+
+论文①的 T3 要求「内容驱动而非长度驱动」的上下文管理，默认**决策者仍是 harness**；本文给出第二种满足 T3 的形态——决策者也交给模型，于是 **T3 变宽**。但论文①的 T4 要求「控制不依赖模型配合」，完全交权又不留兜底时 **T4 变窄**（Opus 反例）。合理的读法是把 T4 拆两层：**「会不会越界」是确定性的（harness 说了算），「什么时候优化」可以是概率性的（交给模型）**——对应工程上的「模型优先 + harness 保底」。
+
+### 与论文④的呼应
+
+论文④说 harness 之上还有一层 **loop**；本文在 harness 之下又加了一层 **engine**（prefix/suffix caching、prefill 计算）。三层合起来是 **engine（算得便宜）→ harness（管得住）→ loop（跑得久）**。而论文④抱怨的「看不到过程」，本文的四个行为指标（采纳率 / 压缩倍数 / 回取率 / 首次压缩时机）正是可直接埋点获得的过程指标。
+
+---
+
 ## 更新日志
 
 - **2026-07-03**：创建站点，收录论文①阅读笔记（完整逐章解读 + 7 张示意图）
@@ -269,4 +324,5 @@ MedRSI 的 discovery/registration 两级门控正是「验证层级」的实例�
 - **2026-08-25**：收录论文⑤（Applying Anthropic Primitives at Large Enterprises，企业治理架构阅读笔记）；补录论文④（LoopsBench）进目录索引
 - **2026-09-23**：收录论文⑥（Graph Engineering in the Era of LLM Agents，系统智能 + 全文范式框架阅读笔记 + 6 张自绘示意图）
 - **2026-09-23**：收录论文⑦（Recursive Self-Improvement in AI，RSI 全谱系综述阅读笔记 + 9 张自绘 SVG 示意图 + 8 张速查表）
-- **2026-10-23**：收录论文⑧（MedRSI，医学域 RSI 实例阅读笔记；TeX 源码与 PDF 归档于 `agent-reading-notes/papers/2609.24838*`）
+- **2026-10-23**：收录论文⑧（MedRSI，医学域 RSI 实例阅读笔记）
+- **2026-12-09**：收录论文⑨（Letting Models Manage Their Own Context，NVIDIA；上下文压缩的决策权归属 + suffix KV reuse；17 张图，含 5 张自绘归纳图）

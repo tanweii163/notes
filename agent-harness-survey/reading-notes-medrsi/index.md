@@ -1,6 +1,6 @@
 # 解读笔记：MedRSI — Recursive Self-Improvement for Medical Agents via Clinically Aligned Self-Evolution
 
-- **arXiv**: [2609.24838](https://arxiv.org/abs/2609.24838)（TeX 源码归档在工作区 `agent-harness-survey/papers/2609.24838/`，主文件 `medrsi_arxiv.tex`）
+- **arXiv**: [2609.24838](https://arxiv.org/abs/2609.24838)（[PDF](https://arxiv.org/pdf/2609.24838)｜[HTML 全文](https://arxiv.org/html/2609.24838v1)）
 - **作者/机构**: Junde Wu, Jiayuan Zhu, Minghao Hu, Fenglin Liu（牛津大学）; Jiazhen Pan（斯坦福）
 - **代码**: https://github.com/ImprintLab/MedRSI
 - **体裁**: 约 12 页方法+实验长文（ACL 模板），单篇系统论文而非 survey
@@ -213,7 +213,7 @@ MedRSI 下同一个纹理工具进实验池后 mean trial gain -1.2 → 被丢�
 
 - 对照 `reading_notes_genuine_rsi_2609.11873.md`（"The Last AI Built by Humans"）：那篇是 40 人团队的 position/survey，提出自治级别分类学；MedRSI 是一个**具体的 L 级自治实例**——改进循环完全自治，但通过 frozen rubric + 试验门控 + 串行提交把安全锚点外置。可以看作 2609.11873 中"经验证的改进 + 保留机制"两个瓶颈在医学域的一次完整落地。
 - 对照 `reading_notes_rsi_verification_hierarchy_2607.07663.md`：MedRSI 的"fast discovery / slow registration"本质是一个**验证层级**的两级——discovery 是宽松初筛（ΔP>0 即可），registration 是严格前瞻验证（K=3 cohort + 双门槛 + 串行 rebase）。和那篇论文的"verification hierarchy"论点高度呼应：改进的保留标准必须显著严于改进的生成标准。
-- 对照 `reading_notes_what_makes_a_harness.md` / `agent_harness_engineering_survey_report.md`：MedRSI 的 harness 分层很清晰——M（模型）和 P（工作流）固定，只演化 T（工具注册表）。这与"code-as-harness"路线相反：它刻意**不**让 agent 改自己的 prompt/workflow，只让它扩展能力面。这可能是在风险敏感域的一种实用折中：改工具面（可版本化、可冻结、可回滚、可独立评估），不改决策逻辑本身。
+- 对照 [What makes a harness a harness](../reading-notes-what-makes-a-harness/) / [Agent Harness Engineering 调研报告](../reading-notes-agent-harness-engineering/)：MedRSI 的 harness 分层很清晰——M（模型）和 P（工作流）固定，只演化 T（工具注册表）。这与"code-as-harness"路线相反：它刻意**不**让 agent 改自己的 prompt/workflow，只让它扩展能力面。这可能是在风险敏感域的一种实用折中：改工具面（可版本化、可冻结、可回滚、可独立评估），不改决策逻辑本身。
 - MedRSI 崩塌实验（立即注册 → 纹理工具污染执行记录 → 反馈环）是 harness 设计文献里少见的**长程 RSI 失败模式的机制级解剖**，值得单独记住。
 
 ## 6. 可借鉴的设计模式（通用化，不限医学）

@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 600" font-family="'PingFang SC','Microsoft YaHei',sans-serif">
+  <rect x="0" y="0" width="100%" height="100%" fill="#ffffff"/>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/>
+    </marker>
+  </defs>
+
+  <text x="490" y="30" text-anchor="middle" font-size="19" font-weight="bold" fill="#0f172a">上下文压缩的决策权归属：三种形态</text>
+  <text x="490" y="52" text-anchor="middle" font-size="12.5" fill="#64748b">论文只测了中间这一格（模型独占决策）；右边的混合形态是「我补的」工程建议</text>
+
+  <!-- 形态一 -->
+  <rect x="50" y="80" width="270" height="300" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.6"/>
+  <text x="185" y="108" text-anchor="middle" font-size="15" font-weight="bold" fill="#334155">决策在 harness</text>
+  <text x="185" y="127" text-anchor="middle" font-size="11" fill="#64748b">harness-driven（今日主流）</text>
+  <line x1="70" y1="140" x2="300" y2="140" stroke="#e2e8f0"/>
+  <text x="70" y="163" font-size="12.5" fill="#475569">触发：用量过阈值（基线 80%）</text>
+  <text x="70" y="186" font-size="12.5" fill="#475569">范围：harness 启发式决定</text>
+  <text x="70" y="209" font-size="12.5" fill="#475569">模型：只负责写摘要文本</text>
+  <text x="70" y="232" font-size="12.5" fill="#475569">原文：丢弃，不可回取</text>
+  <rect x="70" y="252" width="230" height="30" rx="6" fill="#fee2e2"/>
+  <text x="185" y="272" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#b91c1c">有损 · 单向 · 模型没得选</text>
+  <text x="185" y="305" text-anchor="middle" font-size="11.5" fill="#64748b">策略确定，但摘要把关键信息</text>
+  <text x="185" y="322" text-anchor="middle" font-size="11.5" fill="#64748b">写坏 = 永久丢失</text>
+  <text x="185" y="355" text-anchor="middle" font-size="11" fill="#94a3b8">本文作为基线对照</text>
+
+  <!-- 形态二 -->
+  <rect x="355" y="80" width="270" height="300" rx="10" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+  <text x="490" y="108" text-anchor="middle" font-size="15" font-weight="bold" fill="#166534">决策在模型</text>
+  <text x="490" y="127" text-anchor="middle" font-size="11" fill="#166534">model-driven（论文所测）</text>
+  <line x1="375" y1="140" x2="605" y2="140" stroke="#bbf7d0"/>
+  <text x="375" y="163" font-size="12.5" fill="#475569">何时压 / 压哪段 / 压成什么</text>
+  <text x="375" y="186" font-size="12.5" fill="#475569">全部由模型自己决定</text>
+  <text x="375" y="209" font-size="12.5" fill="#475569">接口：collapse(区间, 摘要)</text>
+  <text x="375" y="232" font-size="12.5" fill="#475569">原文归档，可按 tag 回取</text>
+  <rect x="375" y="252" width="230" height="30" rx="6" fill="#dcfce7"/>
+  <text x="490" y="272" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#166534">可逆 · 模型自主 · 收益看模型</text>
+  <text x="490" y="305" text-anchor="middle" font-size="11.5" fill="#64748b">采纳率 4%–53%，收益 21%→56%</text>
+  <text x="490" y="322" text-anchor="middle" font-size="11.5" fill="#64748b">（同一接口，模型差异极大）</text>
+  <text x="490" y="355" text-anchor="middle" font-size="11" fill="#16a34a">本文的主体</text>
+
+  <!-- 形态三 -->
+  <rect x="660" y="80" width="270" height="300" rx="10" fill="#fff7ed" stroke="#ea580c" stroke-width="2" stroke-dasharray="7 4"/>
+  <text x="795" y="108" text-anchor="middle" font-size="15" font-weight="bold" fill="#c2410c">决策在 harness + 模型</text>
+  <text x="795" y="127" text-anchor="middle" font-size="11" fill="#c2410c">混合形态（我补的建议）</text>
+  <line x1="680" y1="140" x2="910" y2="140" stroke="#fed7aa"/>
+  <text x="680" y="163" font-size="12.5" fill="#475569">模型优先：能用就用</text>
+  <text x="680" y="186" font-size="12.5" fill="#475569">harness 保底：到硬上限仍未压</text>
+  <text x="680" y="209" font-size="12.5" fill="#475569">→ harness 强制压缩一次</text>
+  <text x="680" y="232" font-size="12.5" fill="#475569">触发阈值 = 模型看到的同一阈值</text>
+  <rect x="680" y="252" width="230" height="30" rx="6" fill="#ffedd5"/>
+  <text x="795" y="272" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#c2410c">不会因模型不会用而退化</text>
+  <text x="795" y="305" text-anchor="middle" font-size="11.5" fill="#64748b">Opus 采纳率仅 4% 时</text>
+  <text x="795" y="322" text-anchor="middle" font-size="11.5" fill="#64748b">model-driven 反而低于基线</text>
+  <text x="795" y="355" text-anchor="middle" font-size="11" fill="#c2410c">论文没测，但被它的数据逼出来</text>
+
+  <!-- 箭头 -->
+  <line x1="322" y1="230" x2="351" y2="230" stroke="#94a3b8" stroke-width="1.6" marker-end="url(#arr)"/>
+  <line x1="627" y1="230" x2="656" y2="230" stroke="#94a3b8" stroke-width="1.6" marker-end="url(#arr)"/>
+
+  <!-- 共享底座 -->
+  <rect x="50" y="410" width="880" height="150" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="490" y="438" text-anchor="middle" font-size="14" font-weight="bold" fill="#334155">三种形态共享的底层设施（与「谁决策」无关）</text>
+  <rect x="80" y="458" width="250" height="56" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="205" y="482" text-anchor="middle" font-size="12.5" fill="#475569">活的上下文用量指示器</text>
+  <text x="205" y="500" text-anchor="middle" font-size="11" fill="#94a3b8">模型知道自己还剩多少</text>
+  <rect x="365" y="458" width="250" height="56" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="490" y="482" text-anchor="middle" font-size="12.5" fill="#475569">context-pressure warning</text>
+  <text x="490" y="500" text-anchor="middle" font-size="11" fill="#94a3b8">逼近上限时插进请求</text>
+  <rect x="650" y="458" width="250" height="56" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="775" y="482" text-anchor="middle" font-size="12.5" fill="#475569">归档存储（原文可回取）</text>
+  <text x="775" y="500" text-anchor="middle" font-size="11" fill="#94a3b8">压缩从「丢失」变「搬运」</text>
+  <text x="490" y="542" text-anchor="middle" font-size="11.5" fill="#64748b">把这三样先做好，决策权交给谁都还能收场；决策权只是最后一层开关</text>
+</svg>

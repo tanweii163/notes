@@ -10,7 +10,7 @@
 
 ## 0. 摘要
 
-这篇论文与 `reading_notes_what_makes_a_harness.md` 精读的那篇是同一个研究脉络的**直接延续**：harness 定义确立了"harness 是什么"，这篇论文转向 harness **之上**的新一层——**loop（循环）**。
+这篇论文与 [What makes a harness a harness](../reading-notes-what-makes-a-harness/) 精读的那篇是同一个研究脉络的**直接延续**：harness 定义确立了"harness 是什么"，这篇论文转向 harness **之上**的新一层——**loop（循环）**。
 
 开篇一句话点题：
 

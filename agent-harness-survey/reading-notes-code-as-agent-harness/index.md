@@ -411,7 +411,7 @@ harness 在此扮演 **cybernetic governor（控制论治理器）**：
 
 ## 6. 与 What makes a harness 的呼应
 
-这篇论文和之前读的 [2606.10106](reading_notes_what_makes_a_harness.md) 是同一主题的两面：
+这篇论文和之前读的 [2606.10106](../reading-notes-what-makes-a-harness/) 是同一主题的两面：
 
 | 维度 | What makes a harness（定义论文） | Code as Agent Harness（系统综述） |
 |------|------|------|

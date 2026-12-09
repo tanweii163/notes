@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 540" font-family="'PingFang SC','Microsoft YaHei',sans-serif">
+  <rect x="0" y="0" width="100%" height="100%" fill="#ffffff"/>
+
+  <text x="490" y="30" text-anchor="middle" font-size="19" font-weight="bold" fill="#0f172a">Context anxiety：压缩时机是一个三段式权衡</text>
+  <text x="490" y="52" text-anchor="middle" font-size="12.5" fill="#64748b">横轴 = 首次压缩时已用掉的上下文预算比例；数据点为论文 Fig.7 的中位读数</text>
+
+  <!-- 区间底色 -->
+  <rect x="90" y="100" width="240" height="120" fill="#fef2f2"/>
+  <rect x="330" y="100" width="330" height="120" fill="#f0fdf4"/>
+  <rect x="660" y="100" width="240" height="120" fill="#fff7ed"/>
+
+  <text x="210" y="126" text-anchor="middle" font-size="13.5" font-weight="bold" fill="#b91c1c">压得太早</text>
+  <text x="495" y="126" text-anchor="middle" font-size="13.5" font-weight="bold" fill="#166534">恰到好处</text>
+  <text x="780" y="126" text-anchor="middle" font-size="13.5" font-weight="bold" fill="#c2410c">压得太晚</text>
+
+  <text x="210" y="150" text-anchor="middle" font-size="11.5" fill="#b91c1c">预算大量闲置</text>
+  <text x="210" y="168" text-anchor="middle" font-size="11.5" fill="#b91c1c">细节被提前丢弃</text>
+  <text x="210" y="186" text-anchor="middle" font-size="11.5" fill="#b91c1c">→ 128K+ 比基线低 ≈8 分</text>
+
+  <text x="495" y="150" text-anchor="middle" font-size="11.5" fill="#166534">省 token 且不掉分</text>
+  <text x="495" y="168" text-anchor="middle" font-size="11.5" fill="#166534">GPT 32K：21% → 56%</text>
+  <text x="495" y="186" text-anchor="middle" font-size="11.5" fill="#166534">Kimi 32K：输入 token −41%</text>
+
+  <text x="780" y="150" text-anchor="middle" font-size="11.5" fill="#c2410c">撞硬上限</text>
+  <text x="780" y="168" text-anchor="middle" font-size="11.5" fill="#c2410c">fallback 删最老事件</text>
+  <text x="780" y="186" text-anchor="middle" font-size="11.5" fill="#c2410c">→ 连续 3 次失败 = 答错</text>
+
+  <!-- 轴 -->
+  <line x1="90" y1="252" x2="900" y2="252" stroke="#94a3b8" stroke-width="1.6"/>
+  <text x="90" y="274" text-anchor="middle" font-size="11.5" fill="#64748b">0%</text>
+  <text x="270" y="274" text-anchor="middle" font-size="11.5" fill="#64748b">25%</text>
+  <text x="450" y="274" text-anchor="middle" font-size="11.5" fill="#64748b">50%</text>
+  <text x="630" y="274" text-anchor="middle" font-size="11.5" fill="#64748b">75%</text>
+  <text x="900" y="274" text-anchor="middle" font-size="11.5" fill="#64748b">100%</text>
+  <text x="495" y="296" text-anchor="middle" font-size="12.5" fill="#334155">首次压缩时的上下文占用率 →</text>
+
+  <!-- 数据点与短标签 -->
+  <circle cx="221" cy="252" r="7" fill="#dc2626"/>
+  <text x="221" y="238" text-anchor="middle" font-size="11.5" fill="#b91c1c">Opus 16%</text>
+  <circle cx="324" cy="252" r="7" fill="#dc2626"/>
+  <text x="324" y="238" text-anchor="middle" font-size="11.5" fill="#b91c1c">Kimi 29%</text>
+  <circle cx="414" cy="252" r="7" fill="#f97316"/>
+  <text x="414" y="238" text-anchor="middle" font-size="11.5" fill="#c2410c">DS 40%</text>
+  <circle cx="600" cy="252" r="7" fill="#16a34a"/>
+  <text x="588" y="238" text-anchor="middle" font-size="11.5" fill="#166534">DS 83%</text>
+  <circle cx="612" cy="252" r="7" fill="#16a34a"/>
+  <text x="640" y="238" text-anchor="middle" font-size="11.5" fill="#166534">Kimi 84%</text>
+  <circle cx="760" cy="252" r="7" fill="#94a3b8"/>
+  <text x="768" y="238" text-anchor="middle" font-size="11.5" fill="#64748b">GPT 不敏感</text>
+
+  <text x="90" y="322" font-size="11.5" fill="#b91c1c">●</text>
+  <text x="104" y="322" font-size="11.5" fill="#64748b">无阈值指令时（模型自己判断）</text>
+  <text x="330" y="322" font-size="11.5" fill="#16a34a">●</text>
+  <text x="344" y="322" font-size="11.5" fill="#64748b">有 85% 阈值指令时（本文设定）</text>
+  <text x="600" y="322" font-size="11.5" fill="#94a3b8">●</text>
+  <text x="614" y="322" font-size="11.5" fill="#64748b">对指令不敏感 / 几乎不压</text>
+
+  <!-- 提示词旋钮 -->
+  <rect x="50" y="340" width="880" height="175" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="490" y="368" text-anchor="middle" font-size="14" font-weight="bold" fill="#334155">「85% 才考虑压缩」这条指令 = 一个可调旋钮（本篇最可抄的工程结论）</text>
+
+  <rect x="80" y="386" width="250" height="104" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="205" y="410" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#334155">关掉它</text>
+  <text x="205" y="432" text-anchor="middle" font-size="11.5" fill="#475569">Kimi 84% → 29%</text>
+  <text x="205" y="450" text-anchor="middle" font-size="11.5" fill="#475569">Opus 几乎不压 → 16%</text>
+  <text x="205" y="473" text-anchor="middle" font-size="11.5" fill="#b91c1c">128K+ 比基线低 ≈8 分</text>
+
+  <rect x="365" y="386" width="250" height="104" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="490" y="410" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#334155">打开它（本文设定）</text>
+  <text x="490" y="432" text-anchor="middle" font-size="11.5" fill="#475569">所有模型收敛到 ≈83–84%</text>
+  <text x="490" y="450" text-anchor="middle" font-size="11.5" fill="#475569">行为可预期、可复现</text>
+  <text x="490" y="473" text-anchor="middle" font-size="11.5" fill="#166534">代价：紧预算下少压一点</text>
+
+  <rect x="650" y="386" width="250" height="104" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="775" y="410" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#334155">建议的默认值</text>
+  <text x="775" y="432" text-anchor="middle" font-size="11.5" fill="#475569">阈值随任务长度调，不是常量</text>
+  <text x="775" y="450" text-anchor="middle" font-size="11.5" fill="#475569">紧预算 → 阈值下调</text>
+  <text x="775" y="473" text-anchor="middle" font-size="11.5" fill="#64748b">监控「首次压缩占用率」</text>
+</svg>

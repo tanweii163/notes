@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 560" font-family="'PingFang SC','Microsoft YaHei',sans-serif">
+  <rect x="0" y="0" width="100%" height="100%" fill="#ffffff"/>
+
+  <text x="490" y="30" text-anchor="middle" font-size="19" font-weight="bold" fill="#0f172a">「会用 context API」的画像：采纳率 × 力度 × 回取</text>
+  <text x="490" y="52" text-anchor="middle" font-size="12.5" fill="#64748b">数据取自论文 Fig.4 / Fig.5；最右一列的收益判断是我基于论文曲线做的二次推断</text>
+
+  <!-- 表头 -->
+  <text x="60" y="94" font-size="12.5" font-weight="bold" fill="#334155">模型</text>
+  <text x="255" y="94" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#334155">采纳率</text>
+  <text x="255" y="110" text-anchor="middle" font-size="10.5" fill="#94a3b8">至少压过一次</text>
+  <text x="425" y="94" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#334155">压缩力度</text>
+  <text x="425" y="110" text-anchor="middle" font-size="10.5" fill="#94a3b8">每次压缩缩小倍数</text>
+  <text x="590" y="94" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#334155">回取率</text>
+  <text x="590" y="110" text-anchor="middle" font-size="10.5" fill="#94a3b8">压完又回头取</text>
+  <text x="825" y="94" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#334155">画像</text>
+  <text x="825" y="110" text-anchor="middle" font-size="10.5" fill="#94a3b8">与收益的关系</text>
+  <line x1="50" y1="122" x2="930" y2="122" stroke="#cbd5e1"/>
+
+  <!-- GPT -->
+  <text x="60" y="152" font-size="13.5" font-weight="bold" fill="#0f172a">GPT-6.1 Sol</text>
+  <rect x="200" y="138" width="110" height="18" rx="4" fill="#f1f5f9"/>
+  <rect x="200" y="138" width="77" height="18" rx="4" fill="#16a34a"/>
+  <text x="318" y="152" font-size="12" fill="#166534">42%</text>
+  <rect x="370" y="138" width="110" height="18" rx="4" fill="#f1f5f9"/>
+  <rect x="370" y="138" width="102" height="18" rx="4" fill="#16a34a"/>
+  <text x="488" y="152" font-size="12" fill="#166534">3.7×</text>
+  <rect x="545" y="138" width="90" height="18" rx="4" fill="#f1f5f9"/>
+  <rect x="545" y="138" width="86" height="18" rx="4" fill="#16a34a"/>
+  <text x="643" y="152" font-size="12" fill="#166534">19%</text>
+  <rect x="720" y="136" width="210" height="22" rx="5" fill="#dcfce7"/>
+  <text x="825" y="152" text-anchor="middle" font-size="12" font-weight="bold" fill="#166534">会用：压得狠、知道回头找</text>
+
+  <!-- Kimi -->
+  <text x="60" y="202" font-size="13.5" font-weight="bold" fill="#0f172a">Kimi K3</text>
+  <rect x="200" y="188" width="110" height="18" rx="4" fill="#f1f5f9"/>
+  <rect x="200" y="188" width="83" height="18" rx="4" fill="#16a34a"/>
+  <text x="318" y="202" font-size="12" fill="#166534">45%</text>
+  <rect x="370" y="188" width="110" height="18" rx="4" fill="#f1f5f9"/>
+  <rect x="370" y="188" width="58" height="18" rx="4" fill="#16a34a"/>
+  <text x="488" y="202" font-size="12" fill="#166534">2.1×</text>
+  <rect x="545" y="188" width="90" height="18" rx="4" fill="#f1f5f9"/>
+  <rect x="545" y="188" width="32" height="18" rx="4" fill="#16a34a"/>
+  <text x="643" y="202" font-size="12" fill="#166534">7%</text>
+  <rect x="720" y="186" width="210" height="22" rx="5" fill="#ffedd5"/>
+  <text x="825" y="202" text-anchor="middle" font-size="12" font-weight="bold" fill="#c2410c">半会用：省 token，会压太早</text>
+
+  <!-- DeepSeek -->
+  <text x="60" y="252" font-size="13.5" font-weight="bold" fill="#0f172a">DeepSeek V4 Pro</text>
+  <rect x="200" y="238" width="110" height="18" rx="4" fill="#f1f5f9"/>
+  <rect x="200" y="238" width="97" height="18" rx="4" fill="#16a34a"/>
+  <text x="318" y="252" font-size="12" fill="#166534">53%</text>
+  <rect x="370" y="238" width="110" height="18" rx="4" fill="#f1f5f9"/>
+  <rect x="370" y="238" width="50" height="18" rx="4" fill="#16a34a"/>
+  <text x="488" y="252" font-size="12" fill="#166534">1.8×</text>
+  <rect x="545" y="238" width="90" height="18" rx="4" fill="#f1f5f9"/>
+  <rect x="545" y="238" width="14" height="18" rx="4" fill="#16a34a"/>
+  <text x="643" y="252" font-size="12" fill="#166534">3%</text>
+  <rect x="720" y="236" width="210" height="22" rx="5" fill="#ffedd5"/>
+  <text x="825" y="252" text-anchor="middle" font-size="12" font-weight="bold" fill="#c2410c">会用但没用好：采纳最高、收益≈0</text>
+
+  <!-- Opus -->
+  <text x="60" y="302" font-size="13.5" font-weight="bold" fill="#0f172a">Claude Opus 5.5</text>
+  <rect x="200" y="288" width="110" height="18" rx="4" fill="#f1f5f9"/>
+  <rect x="200" y="288" width="7" height="18" rx="4" fill="#dc2626"/>
+  <text x="318" y="302" font-size="12" fill="#b91c1c">4%</text>
+  <rect x="370" y="288" width="110" height="18" rx="4" fill="#f1f5f9"/>
+  <rect x="370" y="288" width="41" height="18" rx="4" fill="#dc2626"/>
+  <text x="488" y="302" font-size="12" fill="#b91c1c">1.5×</text>
+  <rect x="545" y="288" width="90" height="18" rx="4" fill="#f1f5f9"/>
+  <rect x="545" y="288" width="63" height="18" rx="4" fill="#94a3b8"/>
+  <text x="643" y="302" font-size="12" fill="#64748b">14%*</text>
+  <rect x="720" y="286" width="210" height="22" rx="5" fill="#fee2e2"/>
+  <text x="825" y="302" text-anchor="middle" font-size="12" font-weight="bold" fill="#b91c1c">不会用：交权后反而低于基线</text>
+
+  <text x="60" y="332" font-size="11" fill="#94a3b8">* Opus 压缩样本极少，该估计噪声大</text>
+
+  <!-- 结论 -->
+  <rect x="50" y="356" width="880" height="170" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="490" y="384" text-anchor="middle" font-size="14" font-weight="bold" fill="#334155">二次分析（本节为我做的推断，论文未如此表述）：采纳率单独看会骗人</text>
+
+  <rect x="80" y="400" width="400" height="52" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="100" y="422" font-size="12.5" fill="#475569">采纳最高的是 DeepSeek（53%），但收益 ≈ 0</text>
+  <text x="100" y="441" font-size="11.5" fill="#94a3b8">→ 它把 API 当「清屏按钮」：压得浅、不回取</text>
+
+  <rect x="500" y="400" width="400" height="52" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="520" y="422" font-size="12.5" fill="#475569">采纳最低的是 Opus（4%），但它在紧预算下</text>
+  <text x="520" y="441" font-size="11.5" fill="#94a3b8">→ 比基线低 15 分以上（≈ 从来没压缩过）</text>
+
+  <text x="490" y="482" text-anchor="middle" font-size="12.5" fill="#475569">结论：判断「该不该把压缩权交出去」，要看</text>
+  <text x="490" y="502" text-anchor="middle" font-size="13" font-weight="bold" fill="#166534">采纳率 × 压缩力度 × 回取率</text>
+  <text x="490" y="520" text-anchor="middle" font-size="12" fill="#64748b">三者的组合，而不是任何单一指标</text>
+</svg>
