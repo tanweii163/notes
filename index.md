@@ -8,7 +8,7 @@
 
 | 专题 | 内容 |
 |---|---|
-| **[常驻 / 主动 Agent](/notes/proactive-agents/)** | 领域综述（五条技术轴 · 证据等级 · 硬数字 · 待解问题）+ 3 本工程手册：Always-on Agent、Proactive Agents、Super-agent |
+| **[常驻 / 主动 Agent](/notes/proactive-agents/)** | 领域综述（五条技术轴 · 证据等级 · 硬数字 · 待解问题）+ 4 本工程手册：Always-on Agent、Proactive Agents、Super-agent、Persistent Agents |
 
 ---
 
@@ -49,5 +49,6 @@
 | 31 | **Always-on Agent 工程学习手册** | 基于 Anthropic《Building always-on agents》的工程学习手册 — 五个原语（Event Inbox / Timers / Memory / Permissions / Outbox）、8 张自绘架构示意图、Java Runtime 落地建议与 8 项故障注入验证清单 | [查看 →](/notes/always-on-agent-handbook/) |
 | 32 | **DeepSeek Super-agent 工程学习手册** | 从单次会话到持续协作的 Agent 系统 — Router/Worker 双层架构、事件驱动与两级过滤、Thread 与直通、Inline & Spill、Watchdog 外部控制回路、消融实验数据解读、Java/Workflow 工程映射（含 14 张自绘图 + 官方信息图） | [查看 →](/notes/super-agent-handbook/) |
 | 33 | **构建 Proactive Agents 工程学习手册** | 基于 LangChain《What We've Learned Building Proactive Agents》— 三类唤醒来源与 Watch 对象、Seed/Feedback/Outcomes 记忆生命周期、Dreaming 记忆治理（Salience/Expiry/Duplication）、行动决策矩阵、审阅工作台字段、Personal AI 架构映射与 Java Workflow 接入、主动智能评测指标（含 7 张自绘图 + 总结信息图） | [查看 →](/notes/langchain-proactive-handbook/) |
+| 34 | **Building Persistent Agents：长期目标型 Agent 工程学习笔记** | LangChain 白皮书研读：四大支柱、设计／观测／治理、跨 Run 恢复与结果核验、Java Workflow 最小接入与回放验收 | [查看 →](/notes/langchain-persistent-handbook/) |
 
 *自动更新于 GitHub Pages*

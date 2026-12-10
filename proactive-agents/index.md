@@ -1,23 +1,24 @@
 # 常驻 / 主动 Agent：领域综述与手册索引
 
-> 一个领域的入口页。**没耐心的话，看第 0 节的三本手册就够了；想建立坐标系和证据判断力，再往下读。**
+> 一个领域的入口页。**没耐心的话，看第 0 节的手册就够了；想建立坐标系和证据判断力，再往下读。**
 > 本页是阅读导航 + 我的归纳，不是论文；每个可争议的结论都标了出处，数字都标了口径。
 
 ---
 
-## 0. 三本手册：从这里进
+## 0. 工程手册：从这里进
 
-没耐心看完整页的话，直接按顺序读这三本手册：
+前三本用于建立运行、主动决策和并发的基础；第四本补长期目标、生产验证和治理。下文横向比较仍基于原有三个来源。
 
 | 手册 | 从哪来 | 它给你什么 | 什么时候读 |
 |---|---|---|---|
 | [**Always-on Agent 工程学习手册**](/notes/always-on-agent-handbook/) | Anthropic《Building always-on agents》 | 五个可持久化原语（Event Inbox / Timers / Memory / Permissions / Outbox）、权限与凭据边界、deferred 挂起、故障注入验证清单；8 张架构图 | **先读这本**：它是地基。没有 inbox + 唯一 active worker，其他都是空谈 |
 | [**构建 Proactive Agents 工程学习手册**](/notes/langchain-proactive-handbook/) | LangChain《What We've Learned Building Proactive Agents》 | 三类触发与 Watch 对象、Seed/Feedback/Outcomes 记忆生命周期、Dreaming 三检（salience/expiry/dup）、行动决策矩阵、审阅工作台字段、分级授权、主动智能评测指标；7 张图 + 总结信息图 | **第二本**：系统能跑之后，怎么做到"少打扰、越用越准" |
 | [**DeepSeek Super-agent 工程学习手册**](/notes/super-agent-handbook/) | DeepSeek Harness《Super-agent 设计探索》 | Router/Worker 双层、订阅-直通、Fast/Slow Path 两级过滤、Inline & Spill、投机执行、存算分离、Watchdog；14 张图 + 官方信息图 | **第三本**：当你要"多任务真并发"时再读。它是三本里最重的架构 |
+| [**Building Persistent Agents：长期目标型 Agent 工程学习笔记**](/notes/langchain-persistent-handbook/) | LangChain《Building Persistent Agents》 | 四大能力支柱，设计／观测／治理，跨 Run 恢复与回执核验，Java Workflow 接入与回放验收；9 张学习示意图 | **第四本**：当 Agent 要跨天负责一个结果，并且需要证明有没有做成 |
 
 ### 三条阅读路径
 
-- **30 分钟，只要坐标系**：本页 + 三本手册的开篇信息图。
+- **30 分钟，只要坐标系**：本页 + 按需要选读手册的开篇信息图。
 - **半天，要能设计方案**：Always-on（原语）→ LangChain（人机回路）→ DeepSeek（拓扑）。顺序别反：先有持久化地基，再谈不打扰，最后才谈并发。
 - **要动手写代码**：上面三本的"建议数据契约 / 最小实现 / 工程验收"三张表直接抄；再补一个 durable execution 引擎（不必自建 scheduler），最后按手册里的故障注入清单做验收。
 
