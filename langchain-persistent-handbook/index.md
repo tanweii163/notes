@@ -1,5 +1,9 @@
 # Building Persistent Agents：长期目标型 Agent 工程学习笔记
 
+[![Persistent Agents 架构全景：四大能力、运行机制，以及如何设计、观测和治理 Agent](figures/persistent-agents-overview.webp)](figures/persistent-agents-overview.webp)
+
+*阅读导图，据 LangChain 原文整理，非官方原图。点击图片可放大。*
+
 > 原文：[Building Persistent Agents](https://www.langchain.com/blog/building-persistent-agents)，LangChain，2026 年 12 月 8 日。  
 > **阅读定位**：从已有的聊天 Agent 或 Workflow 出发，搞清楚怎样让它连续几天负责一件事。本文不是译文；原文的产品说明、本文的架构推演和文末的验收建议分开写。正文配图为重绘的学习示意；LangChain 官方配图另见[16 张官方原图图集](original-figures.html)。
 
