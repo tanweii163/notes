@@ -1,7 +1,7 @@
 # Building Persistent Agents：长期目标型 Agent 工程学习笔记
 
 > 原文：[Building Persistent Agents](https://www.langchain.com/blog/building-persistent-agents)，LangChain，2026 年 12 月 8 日。  
-> **阅读定位**：从已有的聊天 Agent 或 Workflow 出发，搞清楚怎样让它连续几天负责一件事。本文不是译文；原文的产品说明、本文的架构推演和文末的验收建议分开写。图为学习示意，官方原图可在[原文](https://www.langchain.com/blog/building-persistent-agents)中查看。
+> **阅读定位**：从已有的聊天 Agent 或 Workflow 出发，搞清楚怎样让它连续几天负责一件事。本文不是译文；原文的产品说明、本文的架构推演和文末的验收建议分开写。正文配图为重绘的学习示意；LangChain 官方配图另见[16 张官方原图图集](original-figures.html)。
 
 [回到「常驻 / 主动 Agent」专题](/notes/proactive-agents/) · [上一篇：构建 Proactive Agents](/notes/langchain-proactive-handbook/) · [补基础：Always-on Agent](/notes/always-on-agent-handbook/)
 
@@ -129,3 +129,7 @@
 - [DeepSeek Super-agent 工程学习手册](/notes/super-agent-handbook/)：补前台 Router 和后台 Worker 的协作。
 
 把几篇放在一起看：Always-on 解决「什么时候能接着跑」，Proactive 解决「什么时候值得出手」，这篇进一步要求回答「它长期为谁负责、怎么证明有进展、谁可以叫停」。先让一个具体目标做到可恢复、可核验、可停止，再讨论更大的自主范围。
+
+## 附录：16 张官方原图
+
+[打开 HTML 图集](original-figures.html)。沿用原文顺序，按演进、四大支柱、设计、观测与治理归类；图片从 LangChain 的公开图源加载。四大支柱的原图分布为 2 / 1 / 1 / 0，身份与凭据图放在治理章节。
