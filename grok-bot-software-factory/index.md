@@ -48,5 +48,3 @@
 - 角色名、任务切片、进度、星标等按图解理解：用来定位与举例，不代表 20 个仓库都在同一条生产流水线上运行过，也不把图中的 PR 数当作可比的产能基线。
 - 「五层」是阅读框架，不是选型清单。Java 服务可以用现有模块约束、CI 和预发验证实现同样的边界，无需照搬图中的 JavaScript 工具。
 - 原分享和公开项目可继续交叉阅读：[整理图的 X 帖子](https://x.com/mr_mofun/status/2130630628903440571)、[公开的 dr eggbot 角色页](https://grok.com/marketplace/bots/dr-eggbot-v2)、[验证技能示例](https://github.com/poteto/verification-skill-example/blob/main/README.md)。这里没有部署或跑通整套流水线。
-
-想继续看跨天等待、恢复和权限隔离，可接着读 [Building Persistent Agents 工程学习笔记](/notes/langchain-persistent-handbook/)。它关注长期任务该如何接着做；本篇关注一张代码变更如何从需求走到可审阅的证据。
