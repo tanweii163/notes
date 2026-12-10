@@ -7,7 +7,7 @@
 > 原文：[Building Persistent Agents](https://www.langchain.com/blog/building-persistent-agents)，LangChain，2026 年 12 月 8 日。  
 > **阅读定位**：从已有的聊天 Agent 或 Workflow 出发，搞清楚怎样让它连续几天负责一件事。本文不是译文；原文的产品说明、本文的架构推演和文末的验收建议分开写。正文配图为重绘的学习示意；LangChain 官方配图另见[16 张官方原图图集](original-figures.html)。
 
-[回到「常驻 / 主动 Agent」专题](/notes/proactive-agents/) · [上一篇：构建 Proactive Agents](/notes/langchain-proactive-handbook/) · [补基础：Always-on Agent](/notes/always-on-agent-handbook/)
+[回到「常驻 / 主动 Agent」专题](/notes/proactive-agents/) · [上一篇：构建 Proactive Agents](/notes/langchain-proactive-handbook/) · [补基础：Always-on Agent](/notes/always-on-agent-handbook/) · [LangChain 生态与源码入口](#langchain-ecosystem)
 
 ## 0. 先说结论：持续在线，不等于进程一直在跑
 
@@ -124,10 +124,39 @@
 
 验收不要只看运行成功率。先要求**没做的不说做了、做过的不重复做、取消后不会偷偷恢复**，再比较漏报、人工复核率和单位有效问题的成本。到这一步仍不能证明长期故障率下降；那是部署后的业务检验。
 
-## 6. 从这篇再往下读
+<a id="langchain-ecosystem"></a>
+
+## 6. 原文里的 LangChain 生态：开源底座、托管产品和案例
+
+先分清三件事：**Deep Agents 是开源 Harness，LangSmith Managed Agents 是托管产品，Persistent Agent Template 是运行在托管产品上的应用源码。** 能下载模板，不等于它依赖的调度、工具授权、评测和托管设施都开源。
+
+### 产品与基础设施
+
+| 名称 | 是否开源／类型 | 官方入口 | 原文里解决什么 |
+|---|---|---|---|
+| Deep Agents | 开源（MIT） | [deepagents](https://github.com/langchain-ai/deepagents) | Harness：决定本轮怎样组织上下文、加载技能、调用工具、委派子 Agent。开源 SDK 可自行运行。 |
+| LangGraph | 开源（MIT） | [langgraph](https://github.com/langchain-ai/langgraph) | Deep Agents 的底层编排库，提供图执行、检查点与中断恢复等能力。它不是托管 Agent Server。 |
+| LangSmith Agent Server | LangSmith 部署组件 | [Agent Server 文档](https://docs.langchain.com/langsmith/agent-server) | Runtime：接收事件和请求，管理 Thread、Run、后台执行、调度及可恢复流式输出；区分谁决定下一步、谁负责让它继续跑。 |
+| LangSmith Managed Agents | 托管产品；模板 README 使用 Managed Deep Agents（MDA）名称 | [Managed Agents 文档](https://docs.langchain.com/langsmith/python/managed-agents-overview) | 在 Deep Agents 与 Agent Server 上托管 Slack 等渠道、记忆、定时、沙箱和连接。可直接用这些托管能力，也可以只采用开源 SDK，自行搭建所需的运行设施。 |
+| LangSmith Tracing & Evals / Chat / Insights | LangSmith 产品能力 | [观测与评测](https://docs.langchain.com/langsmith/observability) · [Chat](https://docs.langchain.com/langsmith/chat) · [Insights](https://www.langchain.com/blog/insights-agent-multiturn-evals-langsmith) | Tracing 与 Evals 留下执行证据、打分和回归对照；Chat 深挖一条轨迹或一次实验；Insights 从一批运行里找重复模式。 |
+| LangSmith Engine / Engine Goals | LangSmith 产品能力 | [Engine](https://docs.langchain.com/langsmith/engine) · [Engine Goals](https://docs.langchain.com/langsmith/engine-goals) | Engine 定期看生产轨迹，提出修复、回归用例或变更 PR；Goals 增加明确的业务目标和可度量信号。这里的目标是**改进被观测的 Agent**，不等同于模板替用户跟踪的业务目标；提出 PR 也不等于已部署或验证增益。 |
+| LangSmith Gateways / Sandboxes | LangSmith 基础设施能力 | [Tool Gateway](https://docs.langchain.com/langsmith/tool-gateway) · [LLM Gateway](https://docs.langchain.com/langsmith/llm-gateway) · [沙箱凭据代理](https://docs.langchain.com/langsmith/sandbox-auth-proxy) | 工具调用和模型调用有不同边界；沙箱凭据代理将授权加在请求发出的一侧，而不是把第三方密钥交给沙箱中的 Agent。 |
+
+### 公开样例与内部生产案例
+
+| 名称 | 是否开源／公开范围 | 仓库地址／官方入口 | 适合看什么 |
+|---|---|---|---|
+| Persistent Agent Template | 应用源码开源（MIT） | [langchain-samples/Persistent-Agent](https://github.com/langchain-samples/Persistent-Agent) | 原文的官方起步模板，含 Slack 接入、个人记忆、目标跟踪和夜间 Dreaming。按仓库 Quickstart，需 LangSmith **Plus 或 Enterprise** 工作区、模型访问和相应集成授权，再用 MDA 部署；不是不接服务就能一键跑。 |
+| GTM Agent & Engine Workshop | 公开可读；当前仓库未声明许可证，不能标成 MIT | [langchain-samples/gtm-agent-engine-workshop](https://github.com/langchain-samples/gtm-agent-engine-workshop) | 用销售助手练习 Engine：生成或回灌轨迹、聚类失败、建议修复、跑数据集回归、发布后继续观察。适合看改进闭环；不是内部生产 GTM Agent 的开源版本。 |
+| Memory Agent | 开源（MIT）；相关示例 | [langchain-ai/memory-agent](https://github.com/langchain-ai/memory-agent) | 看 ReAct Agent 如何把抽取的记忆写进 LangGraph Store、在后续对话读取；只看记忆链路，不等于装齐长期目标、唤醒和多端协作。 |
+| Open SWE（仓库当前 README 名称为 Robin） | 项目自身代码开源（MIT） | [langchain-ai/open-swe](https://github.com/langchain-ai/open-swe) | 看异步编码任务怎样在隔离环境中执行、验证并交付 PR，及后续任务怎样复用线程。按当前 README，原样部署依赖 MDA；需要其他 Runtime 时要适配。 |
+| GTM Agent（LangChain 内部生产销售助手） | 原文公开架构和案例，未发现生产源码 | [白皮书](https://www.langchain.com/blog/building-persistent-agents) · [原文所链接的演示](https://www.youtube.com/watch?v=ID6SE3eY3PY) | Salesforce 有新线索时先查应不应该联络，再研究线索、在 Slack 送审；批量审阅用自建 Web UI。销售代表编辑草稿后，Agent 对比前后版本、记录个人文风偏好，并每周整理。读 Salesforce 用 Agent 固定身份；获批邮件代表销售本人发，邮件工具只在与 Agent 的私聊可用，共享频道禁用。 |
+
+**怎么选入口：** 看长期 Agent 如何接入日常工作，先读 **Persistent Agent Template**；想把生产轨迹变成回归用例和变更建议，看 **Engine Workshop**；只研究记忆或异步执行，再下钻到各自的示例。以上核对的是文档、源码公开范围及仓库说明，没有部署、实测或代为核验商业套餐权限。
+
+## 7. 从这篇再往下读
 
 - [Building Persistent Agents](https://www.langchain.com/blog/building-persistent-agents)：原文、完整原图和产品说明。
-- [LangChain Persistent Agent 示例](https://github.com/langchain-samples/Persistent-Agent)：可结合 `heartbeat.py`、`dreaming.py`、`memory.py` 和 `identity.py` 理解职责划分。这里没有部署或实测；公开模板也不等于托管基础设施的开源实现。
 - [Always-on Agent 工程学习手册](/notes/always-on-agent-handbook/)：补事件收件箱、定时器、发件箱等运行原语。
 - [构建 Proactive Agents 工程学习手册](/notes/langchain-proactive-handbook/)：补何时打扰、如何审阅、怎样获得反馈。
 - [DeepSeek Super-agent 工程学习手册](/notes/super-agent-handbook/)：补前台 Router 和后台 Worker 的协作。
