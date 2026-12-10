@@ -128,6 +128,10 @@
 
 ## 6. 原文里的 LangChain 生态：开源底座、托管产品和案例
 
+[![LangChain 生态产品分层图：开源框架、托管运行与可观测治理](figures/langchain-ecosystem-layers.webp)](figures/langchain-ecosystem-layers.webp)
+
+*生态分层示意，点击可放大。图中的嵌套用来读产品职责，不是严格的代码依赖图；开源组件可以独立使用。*
+
 先分清三件事：**Deep Agents 是开源 Harness，LangSmith Managed Agents 是托管产品，Persistent Agent Template 是运行在托管产品上的应用源码。** 能下载模板，不等于它依赖的调度、工具授权、评测和托管设施都开源。
 
 ### 产品与基础设施
