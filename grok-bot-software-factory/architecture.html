@@ -1,0 +1,1814 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>20 个 GitHub 仓库搭建 Grok Bot 软件工厂 · 中文全解架构图</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --font-sans: 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'Fira Code', 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: #EEF2F6;
+      color: #0F172A;
+      margin: 0;
+      padding: 0;
+      overflow-x: auto;
+    }
+
+    .font-mono-code {
+      font-family: var(--font-mono);
+    }
+
+    /* 画布外层容器 */
+    #canvas-viewport {
+      width: 100%;
+      min-height: calc(100vh - 68px);
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 28px 24px 64px 24px;
+      overflow: auto;
+    }
+
+    /* 主海报画布：固定1560px宽保证排布如印刷级海报般精密，支持整体缩放 */
+    #diagram-board {
+      position: relative;
+      width: 1560px;
+      min-width: 1560px;
+      background: #F8FAFC;
+      border: 2px solid #CBD5E1;
+      border-radius: 28px;
+      box-shadow: 0 25px 60px -15px rgba(15, 23, 42, 0.14), 0 0 0 1px rgba(255,255,255,0.8) inset;
+      padding: 40px 64px 48px 64px;
+      transform-origin: top center;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+      background-image: radial-gradient(#CBD5E1 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+
+    /* SVG 连线底层 */
+    #connectors-svg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 1560px;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* 卡片层级置于连线之上 */
+    .diagram-content {
+      position: relative;
+      z-index: 2;
+    }
+
+    /* 现代扁平卡片质感 */
+    .flat-card {
+      background: #FFFFFF;
+      border-radius: 16px;
+      border: 2px solid #CBD5E1;
+      box-shadow: 0 4px 0 #CBD5E1;
+      transition: all 0.2s ease;
+    }
+
+    .repo-card {
+      cursor: pointer;
+      position: relative;
+    }
+
+    .repo-card:hover, .repo-card.active-repo {
+      transform: translateY(-2px);
+      border-color: #0F172A;
+      box-shadow: 0 6px 0 #0F172A, 0 12px 24px -6px rgba(15, 23, 42, 0.18);
+    }
+
+    /* 主题色卡片阴影与边框 */
+    .card-purple {
+      border-color: #7C3AED;
+      box-shadow: 0 5px 0 #7C3AED;
+    }
+    .card-emerald {
+      border-color: #059669;
+      box-shadow: 0 5px 0 #059669;
+    }
+    .card-amber {
+      border-color: #D97706;
+      box-shadow: 0 5px 0 #D97706;
+    }
+    .card-rose {
+      border-color: #E11D48;
+      box-shadow: 0 5px 0 #E11D48;
+    }
+    .card-sky {
+      border-color: #0284C7;
+      box-shadow: 0 5px 0 #0284C7;
+    }
+    .card-pink {
+      border-color: #C026D3;
+      box-shadow: 0 5px 0 #C026D3;
+    }
+    .card-slate {
+      border-color: #334155;
+      box-shadow: 0 4px 0 #334155;
+    }
+
+    /* 筛选高亮模式 */
+    .dimmed {
+      opacity: 0.24 !important;
+      filter: grayscale(65%);
+      transition: opacity 0.25s ease, filter 0.25s ease;
+    }
+    .highlighted {
+      opacity: 1 !important;
+      filter: none !important;
+      transition: opacity 0.25s ease;
+    }
+
+    /* 顶部控制栏 */
+    .toolbar-glass {
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid #CBD5E1;
+    }
+
+    /* 徽章与指令块 */
+    .cmd-pill {
+      font-family: var(--font-mono);
+      background: #F1F5F9;
+      border: 1px solid #CBD5E1;
+      color: #1E293B;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      display: inline-block;
+    }
+
+    /* 菱形决策节点 */
+    .diamond-box {
+      width: 176px;
+      height: 176px;
+      background: #FFFFFF;
+      border: 3px solid #0284C7;
+      box-shadow: 6px 6px 0 #0284C7;
+      border-radius: 22px;
+      transform: rotate(45deg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .diamond-inner {
+      transform: rotate(-45deg);
+      text-align: center;
+      width: 168px;
+    }
+
+    /* Toast 提示 */
+    #toast-msg {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: #0F172A;
+      color: #F8FAFC;
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+      z-index: 100;
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #toast-msg.show {
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 顶部交互工具栏 -->
+  <header class="toolbar-glass sticky top-0 z-50 px-4 py-3 shadow-sm">
+    <div class="max-w-[1560px] mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-slate-900 text-white flex items-center justify-center font-mono-code font-bold text-base shadow">
+          GB
+        </div>
+        <div>
+          <h1 class="text-sm sm:text-base font-extrabold text-slate-900 leading-tight">
+            Grok Bot 软件工厂 · 高清中文架构图
+          </h1>
+          <p class="text-xs text-slate-500">点击仓库卡片（01–20）查看定位与 GitHub 链接 · <a href="./" class="font-bold text-sky-700 underline">文字说明与读图指南</a></p>
+        </div>
+      </div>
+
+      <!-- 视图过滤器 -->
+      <div class="flex flex-wrap items-center gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200">
+        <button onclick="setFilter('all')" id="btn-filter-all" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white shadow-sm transition">
+          全部全景视图
+        </button>
+        <button onclick="setFilter('bots')" id="btn-filter-bots" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-bold text-slate-700 hover:bg-white transition">
+          核心 7 个 Bot 角色
+        </button>
+        <button onclick="setFilter('trust')" id="btn-filter-trust" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-bold text-slate-700 hover:bg-white transition">
+          5 层信任防线 (Layers 1–5)
+        </button>
+        <button onclick="setFilter('outer')" id="btn-filter-outer" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-bold text-slate-700 hover:bg-white transition">
+          外环哨兵与反馈闭环
+        </button>
+      </div>
+
+      <!-- 缩放与导出控制 -->
+      <div class="flex items-center gap-2">
+        <div class="flex items-center bg-slate-100 rounded-xl border border-slate-200 p-1">
+          <button onclick="setZoom('fit')" id="zoom-fit" class="zoom-btn px-2.5 py-1 rounded-lg text-xs font-mono-code font-bold text-slate-700 hover:bg-white">自适应</button>
+          <button onclick="setZoom(0.85)" id="zoom-0.85" class="zoom-btn px-2.5 py-1 rounded-lg text-xs font-mono-code font-bold text-slate-700 hover:bg-white">85%</button>
+          <button onclick="setZoom(1)" id="zoom-1" class="zoom-btn px-2.5 py-1 rounded-lg text-xs font-mono-code font-bold bg-white text-slate-900 shadow-sm">100%</button>
+          <button onclick="setZoom(1.2)" id="zoom-1.2" class="zoom-btn px-2.5 py-1 rounded-lg text-xs font-mono-code font-bold text-slate-700 hover:bg-white">120%</button>
+        </div>
+
+        <button onclick="exportHighResPNG()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm flex items-center gap-1.5 transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+          </svg>
+          导出高清 PNG 长图
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主视口 -->
+  <main id="canvas-viewport">
+    <div id="diagram-board">
+      <!-- 底层矢量连线画布（由 JS 精准计算各卡片锚点并动态绘制） -->
+      <svg id="connectors-svg" xmlns="http://www.w3.org/2000/svg"></svg>
+
+      <!-- 架构图主体内容 -->
+      <div class="diagram-content flex flex-col gap-9">
+
+        <!-- ==================== 顶部标题横幅 ==================== -->
+        <section class="flex items-center justify-between bg-white border-2 border-slate-900 rounded-2xl px-8 py-6 shadow-[0_6px_0_#0F172A]">
+          <div class="flex flex-col gap-2">
+            <div class="flex items-center gap-3.5">
+              <span class="inline-flex items-center justify-center w-11 h-11 rounded-2xl bg-slate-900 text-white shadow">
+                <!-- 吉祥物小眼睛 SVG -->
+                <svg class="w-7 h-7" viewBox="0 0 36 36" fill="none">
+                  <circle cx="18" cy="18" r="15" fill="#0F172A"/>
+                  <ellipse cx="14" cy="15" rx="3" ry="4.5" fill="#FFFFFF"/>
+                  <circle cx="14.8" cy="14.5" r="1.4" fill="#0F172A"/>
+                </svg>
+              </span>
+              <h1 class="text-4xl font-black tracking-tight text-slate-900">
+                20 个 GitHub 仓库 · 搭建 Grok Bot 软件工厂
+              </h1>
+            </div>
+            <p class="text-base font-medium text-slate-600 pl-1">
+              Lauren Tan (<span class="font-mono-code font-semibold text-slate-800">@poteto</span>) 多智能体自动化开发流水线：谁来构建、谁来检查、哪个仓库接入哪一环
+            </p>
+          </div>
+
+          <div class="flex items-center gap-3">
+            <!-- 4 个核心指标徽章 -->
+            <div class="px-4 py-2.5 rounded-xl bg-slate-100 border-2 border-slate-800 text-slate-900 font-bold text-sm shadow-[0_3px_0_#1E293B]">
+              20 个开源仓库
+            </div>
+            <div class="px-4 py-2.5 rounded-xl bg-purple-100 border-2 border-purple-700 text-purple-900 font-bold text-sm shadow-[0_3px_0_#6D28D9]">
+              7 个 Grok Bot
+            </div>
+            <div class="px-4 py-2.5 rounded-xl bg-rose-100 border-2 border-rose-700 text-rose-900 font-bold text-sm shadow-[0_3px_0_#BE123C]">
+              5 层信任防线
+            </div>
+            <div class="px-4 py-2.5 rounded-xl bg-emerald-100 border-2 border-emerald-700 text-emerald-900 font-bold text-sm shadow-[0_3px_0_#047857]">
+              1 位人类最终拍板
+            </div>
+            <!-- 作者头像徽章 -->
+            <div class="ml-2 flex flex-col items-center">
+              <div class="w-12 h-12 rounded-full bg-amber-100 border-2 border-slate-900 flex items-center justify-center shadow overflow-hidden">
+                <svg class="w-9 h-9" viewBox="0 0 40 40" fill="none">
+                  <circle cx="20" cy="20" r="18" fill="#FEF3C7"/>
+                  <path d="M9 19C9 11 14 7 20 7C26 7 31 11 31 19V28H9V19Z" fill="#3F2E3E"/>
+                  <circle cx="20" cy="20" r="8.5" fill="#FDE68A"/>
+                  <circle cx="17" cy="19.5" r="1.2" fill="#1E293B"/>
+                  <circle cx="23" cy="19.5" r="1.2" fill="#1E293B"/>
+                  <path d="M18 23C19 24.2 21 24.2 22 23" stroke="#E11D48" stroke-width="1.6" stroke-linecap="round"/>
+                  <rect x="14" y="27" width="12" height="8" rx="2" fill="#EF4444"/>
+                </svg>
+              </div>
+              <span class="font-mono-code text-[11px] font-bold text-slate-600 mt-1">poteto</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== STAGE 1: 团队设计 ==================== -->
+        <section class="relative">
+          <div class="grid grid-cols-12 gap-6 items-stretch">
+
+            <!-- 左列：人类语音需求 + 新 Bot 造人规范 (3列) -->
+            <div class="col-span-3 flex flex-col gap-4">
+              <!-- 人类语音卡片 -->
+              <div id="card-human" data-group="bots" class="flat-card card-slate p-4 bg-amber-50/60">
+                <div class="flex items-center justify-between mb-2.5 pb-2 border-b border-amber-200">
+                  <div class="flex items-center gap-2">
+                    <span class="w-7 h-7 rounded-lg bg-slate-900 text-white flex items-center justify-center text-sm">🎙️</span>
+                    <span class="font-extrabold text-base text-slate-900">人类 (You) · 语音简报</span>
+                  </div>
+                  <span class="cmd-pill bg-amber-100 border-amber-300 text-amber-900 font-bold">Cmd/Ctrl + D</span>
+                </div>
+                <p class="text-xs text-slate-600 mb-2.5 font-medium">按下快捷键，直接用语音口述完整任务需求：</p>
+                <div class="space-y-1.5 text-[13px] leading-snug">
+                  <div class="flex items-start gap-2">
+                    <span class="font-mono-code font-bold text-xs px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 shrink-0">GOAL</span>
+                    <span class="text-slate-800 font-semibold">实现离线编辑同步 (offline edits sync)</span>
+                  </div>
+                  <div class="flex items-start gap-2">
+                    <span class="font-mono-code font-bold text-xs px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 shrink-0">DONE</span>
+                    <span class="text-slate-800 font-semibold">14 个测试用例全过 + 界面预览正常</span>
+                  </div>
+                  <div class="flex items-start gap-2">
+                    <span class="font-mono-code font-bold text-xs px-1.5 py-0.5 rounded bg-rose-100 text-rose-800 shrink-0">NEVER</span>
+                    <span class="text-slate-800 font-semibold">绝不触碰计费模块 / 数据库迁移</span>
+                  </div>
+                </div>
+                <div class="mt-3 pt-2 border-t border-dashed border-amber-300 text-xs font-bold text-slate-700">
+                  👉 结尾口令：<span class="text-amber-800">“用你自己的话复述一遍需求”</span>
+                </div>
+              </div>
+
+              <!-- new-bot.spec 造人规范 -->
+              <div id="card-spec" data-group="bots" class="flat-card border-amber-400 bg-amber-50/40 p-4 shadow-[0_4px_0_#F59E0B]">
+                <div class="flex items-center justify-between mb-2 pb-1.5 border-b border-amber-200">
+                  <span class="font-mono-code font-extrabold text-sm text-amber-950">📄 new-bot.spec</span>
+                  <span class="text-xs font-bold text-amber-700 bg-amber-100 px-2 py-0.5 rounded-md">造人铁律</span>
+                </div>
+                <div class="space-y-1.5 text-[12.5px]">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-mono-code font-bold text-slate-600">ONE JOB</span>
+                    <span class="font-semibold text-slate-900">单一职责：仅分诊 Sentry 告警</span>
+                  </div>
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-mono-code font-bold text-slate-600">ONE VOICE</span>
+                    <span class="font-semibold text-slate-900">统一语气：简短、全小写、直接</span>
+                  </div>
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-mono-code font-bold text-rose-600">ANTI-JOB</span>
+                    <span class="font-semibold text-rose-800">明确禁忌：Scout 绝不直接发帖</span>
+                  </div>
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-mono-code font-bold text-slate-600">TOOLS</span>
+                    <span class="font-semibold text-slate-900">最小权限：不留任何多余工具</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 中列：dr eggbot 架构师 / HR (4列) -->
+            <div class="col-span-4 flex flex-col justify-between gap-3">
+              <div id="card-eggbot" data-group="bots" class="flat-card card-purple p-5 bg-purple-50/40 flex-1 flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center gap-3.5 mb-3">
+                    <!-- dr eggbot 紫色小吉祥物 SVG -->
+                    <div class="w-13 h-13 rounded-2xl bg-purple-600 text-white flex items-center justify-center shrink-0 shadow-md p-2">
+                      <svg class="w-9 h-9" viewBox="0 0 36 36" fill="none">
+                        <path d="M18 4C11 4 7 11 7 20C7 27.5 11.5 32 18 32C24.5 32 29 27.5 29 20C29 11 25 4 18 4Z" fill="#A78BFA"/>
+                        <rect x="13" y="15" width="2.6" height="5.5" rx="1.3" fill="#1E1B4B"/>
+                        <rect x="20.4" y="15" width="2.6" height="5.5" rx="1.3" fill="#1E1B4B"/>
+                      </svg>
+                    </div>
+                    <div>
+                      <div class="flex items-center gap-2">
+                        <h2 class="text-xl font-black text-purple-950">dr eggbot · 架构师 / HR</h2>
+                        <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-purple-200 text-purple-900">Bot #1</span>
+                      </div>
+                      <p class="text-xs font-bold text-purple-700 mt-0.5">不写业务代码，专门设计并孵化其他所有 Bot</p>
+                    </div>
+                  </div>
+
+                  <ul class="space-y-2 text-[13.5px] text-slate-800 font-medium pl-1">
+                    <li class="flex items-center gap-2">
+                      <span class="w-1.5 h-1.5 rounded-full bg-purple-600"></span>
+                      <span>先向人类提 <strong>3 个关键偏好问题</strong>，对齐边界</span>
+                    </li>
+                    <li class="flex items-center gap-2">
+                      <span class="w-1.5 h-1.5 rounded-full bg-purple-600"></span>
+                      <span>执行 <span class="cmd-pill">create-agent</span> → 孵化全新专职 Bot</span>
+                    </li>
+                    <li class="flex items-center gap-2">
+                      <span class="w-1.5 h-1.5 rounded-full bg-purple-600"></span>
+                      <span>评估标准沉淀于 <span class="cmd-pill">skill: design-grok-bot</span></span>
+                    </li>
+                    <li class="flex items-center gap-2">
+                      <span class="w-1.5 h-1.5 rounded-full bg-purple-600"></span>
+                      <span>首次启动一键运行 <span class="cmd-pill">/setup-pstack</span></span>
+                    </li>
+                    <li class="flex items-center gap-2">
+                      <span class="w-1.5 h-1.5 rounded-full bg-purple-600"></span>
+                      <span>严格控编：<strong>少而精（5 个强 Bot &gt; 50 个杂兵）</strong></span>
+                    </li>
+                  </ul>
+                </div>
+
+                <!-- 定时巡检 routines -->
+                <div class="mt-3.5 bg-white border border-purple-200 rounded-xl p-3">
+                  <div class="text-xs font-extrabold text-purple-900 mb-1.5 flex items-center justify-between">
+                    <span>⏰ 定时自动化巡检 (routines · 由 dr eggbot 设定)</span>
+                  </div>
+                  <div class="space-y-1 text-xs text-slate-700">
+                    <div><span class="cmd-pill text-[11px]">transcript-healthcheck</span> 工作日 8:00 AM PT · 扫描工作流摩擦点</div>
+                    <div><span class="cmd-pill text-[11px]">routine-healthcheck</span> 每周一 8:49 PT · Token 消耗与浪费审计</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Stage 1 过渡节点：孵化花名册 -->
+              <div id="stage1-spawn" data-group="bots" class="flex flex-col items-center justify-center py-1">
+                <div class="px-3.5 py-1 rounded-full bg-purple-100 border border-purple-300 text-purple-900 font-mono-code text-xs font-extrabold tracking-wide">
+                  STAGE 1 · 设计团队并孵化花名册 (spawns the roster)
+                </div>
+                <div class="flex items-center gap-2 mt-1.5 bg-white px-4 py-1.5 rounded-full border border-slate-300 shadow-sm">
+                  <span class="w-4 h-4 rounded-full bg-purple-500 inline-block" title="dr eggbot"></span>
+                  <span class="w-4 h-4 rounded-full bg-emerald-500 inline-block" title="Matcha"></span>
+                  <span class="w-4 h-4 rounded-full bg-sky-500 inline-block" title="QA bot"></span>
+                  <span class="w-4 h-4 rounded-full bg-rose-500 inline-block" title="review bot"></span>
+                  <span class="w-4 h-4 rounded-full bg-pink-500 inline-block" title="scout"></span>
+                  <span class="w-4 h-4 rounded-md bg-amber-500 inline-block" title="eng bot sync"></span>
+                  <span class="w-4 h-4 rounded-md bg-amber-400 inline-block" title="eng bot UI"></span>
+                  <span class="w-4 h-4 rounded-md bg-amber-700 inline-block" title="eng bot perf"></span>
+                </div>
+              </div>
+            </div>
+
+            <!-- 右列：Repos 01 - 04 (5列) -->
+            <div class="col-span-5 grid grid-cols-2 gap-3.5">
+              <!-- Repo 01 -->
+              <div id="repo-01" data-repo="01" data-group="bots" onclick="openRepoModal('01')" class="flat-card repo-card p-3.5 flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between mb-1.5">
+                    <span class="px-2 py-0.5 rounded-md bg-purple-600 text-white font-mono-code font-bold text-xs">01</span>
+                    <span class="font-mono-code text-xs font-bold text-amber-600">★ 22.5K</span>
+                  </div>
+                  <div class="font-mono-code font-bold text-sm text-slate-900">cursor/plugins</div>
+                  <p class="text-xs text-slate-600 mt-1 font-medium leading-relaxed">
+                    <span class="font-mono-code font-semibold text-purple-800">pstack</span>：poteto 专属技能包集合，初始化全套配置
+                  </p>
+                </div>
+                <div class="mt-2 pt-1.5 border-t border-slate-100">
+                  <span class="cmd-pill text-[11px]">▸ /setup-pstack</span>
+                </div>
+              </div>
+
+              <!-- Repo 02 -->
+              <div id="repo-02" data-repo="02" data-group="bots" onclick="openRepoModal('02')" class="flat-card repo-card p-3.5 flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between mb-1.5">
+                    <span class="px-2 py-0.5 rounded-md bg-purple-600 text-white font-mono-code font-bold text-xs">02</span>
+                    <span class="font-mono-code text-xs font-bold text-amber-600">★ 870</span>
+                  </div>
+                  <div class="font-mono-code font-bold text-sm text-slate-900">poteto/noodle</div>
+                  <p class="text-xs text-slate-600 mt-1 font-medium leading-relaxed">
+                    基于 <span class="font-mono-code font-semibold">Skills</span> 编排调度多智能体协作流水线
+                  </p>
+                </div>
+                <div class="mt-2 pt-1.5 border-t border-slate-100 text-[11px] font-bold text-purple-700">
+                  🔌 接入节点：dr eggbot
+                </div>
+              </div>
+
+              <!-- Repo 03 -->
+              <div id="repo-03" data-repo="03" data-group="bots" onclick="openRepoModal('03')" class="flat-card repo-card p-3.5 flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between mb-1.5">
+                    <span class="px-2 py-0.5 rounded-md bg-purple-600 text-white font-mono-code font-bold text-xs">03</span>
+                    <span class="font-mono-code text-xs font-bold text-amber-600">★ 206K</span>
+                  </div>
+                  <div class="font-mono-code font-bold text-sm text-slate-900">anthropics/skills</div>
+                  <p class="text-xs text-slate-600 mt-1 font-medium leading-relaxed">
+                    标准化技能文件规范，支持跨 Agent 复制与复用
+                  </p>
+                </div>
+                <div class="mt-2 pt-1.5 border-t border-slate-100">
+                  <span class="cmd-pill text-[11px]">▸ SKILL.md + 脚本/技能</span>
+                </div>
+              </div>
+
+              <!-- Repo 04 -->
+              <div id="repo-04" data-repo="04" data-group="bots" onclick="openRepoModal('04')" class="flat-card repo-card p-3.5 flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between mb-1.5">
+                    <span class="px-2 py-0.5 rounded-md bg-purple-600 text-white font-mono-code font-bold text-xs">04</span>
+                    <span class="font-mono-code text-xs font-bold text-amber-600">★ 461</span>
+                  </div>
+                  <div class="font-mono-code font-bold text-sm text-slate-900">poteto/brainmaxxing</div>
+                  <p class="text-xs text-slate-600 mt-1 font-medium leading-relaxed">
+                    持久化长期记忆 + 技能持续自我进化机制
+                  </p>
+                </div>
+                <div class="mt-2 pt-1.5 border-t border-slate-100 text-[11px] font-bold text-purple-700">
+                  🔌 接入节点：所有 Bot 共享
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- ==================== STAGE 2: 任务拆解与上下文分发 ==================== -->
+        <section class="relative">
+          <div class="grid grid-cols-12 gap-6 items-center">
+
+            <!-- 左列：Repo 05 (3列) -->
+            <div class="col-span-3">
+              <div id="repo-05" data-repo="05" data-group="bots" onclick="openRepoModal('05')" class="flat-card repo-card p-4">
+                <div class="flex items-center justify-between mb-1.5">
+                  <span class="px-2 py-0.5 rounded-md bg-emerald-600 text-white font-mono-code font-bold text-xs">05</span>
+                  <span class="font-mono-code text-xs font-bold text-amber-600">★ 1.1K</span>
+                </div>
+                <div class="font-mono-code font-bold text-sm text-slate-900">poteto/how</div>
+                <p class="text-xs text-slate-600 mt-1.5 font-medium leading-relaxed">
+                  <strong>架构解释技能：</strong>让 Agent 在动手前先读懂全局系统拓扑与模块边界
+                </p>
+                <div class="mt-2.5 pt-2 border-t border-slate-100 text-[11px] font-bold text-emerald-700">
+                  🔌 在拆分任务前接入 Matcha
+                </div>
+              </div>
+            </div>
+
+            <!-- 中列：Matcha 技术负责人 (4列) -->
+            <div class="col-span-4">
+              <div id="card-matcha" data-group="bots" class="flat-card card-emerald p-5 bg-emerald-50/40">
+                <div class="flex items-center gap-3.5 mb-3">
+                  <!-- Matcha 绿色小吉祥物 SVG -->
+                  <div class="w-13 h-13 rounded-2xl bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-md p-2">
+                    <svg class="w-9 h-9" viewBox="0 0 36 36" fill="none">
+                      <path d="M8 22C8 14 12.5 9 18 9C23.5 9 28 14 28 22C28 27 24 30 18 30C12 30 8 27 8 22Z" fill="#6EE7B7"/>
+                      <rect x="13" y="17" width="2.5" height="5" rx="1.2" fill="#064E3B"/>
+                      <rect x="20.5" y="17" width="2.5" height="5" rx="1.2" fill="#064E3B"/>
+                    </svg>
+                  </div>
+                  <div>
+                    <div class="flex items-center gap-2">
+                      <h2 class="text-xl font-black text-emerald-950">Matcha · 技术负责人</h2>
+                      <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-200 text-emerald-900">Bot #2</span>
+                    </div>
+                    <p class="text-xs font-extrabold text-emerald-700 mt-0.5">只做任务拆解与路由分发，绝不亲自写一行代码</p>
+                  </div>
+                </div>
+
+                <ul class="space-y-2 text-[13.5px] text-slate-800 font-medium pl-1">
+                  <li class="flex items-center gap-2">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
+                    <span>读取人类需求简报 + <strong>全局架构地图</strong></span>
+                  </li>
+                  <li class="flex items-center gap-2">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
+                    <span>将大项目切分为互不冲突的独立切片 (<strong>Slices</strong>)</span>
+                  </li>
+                  <li class="flex items-center gap-2">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
+                    <span>每个 <span class="cmd-pill">eng bot</span> 异步认领一个独立切片</span>
+                  </li>
+                  <li class="flex items-center gap-2">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
+                    <span>一旦发现需求范围变更，立即<strong>升级汇报给人类</strong></span>
+                  </li>
+                </ul>
+              </div>
+            </div>
+
+            <!-- 右列：Repos 06 - 07 + 拆分计划卡片 (5列) -->
+            <div class="col-span-5 flex flex-col gap-3">
+              <div class="grid grid-cols-2 gap-3.5">
+                <!-- Repo 06 -->
+                <div id="repo-06" data-repo="06" data-group="bots" onclick="openRepoModal('06')" class="flat-card repo-card p-3.5">
+                  <div class="flex items-center justify-between mb-1">
+                    <span class="px-2 py-0.5 rounded-md bg-emerald-600 text-white font-mono-code font-bold text-xs">06</span>
+                    <span class="font-mono-code text-xs font-bold text-amber-600">★ 92.7K</span>
+                  </div>
+                  <div class="font-mono-code font-bold text-[13px] text-slate-900 truncate">modelcontextprotocol/servers</div>
+                  <p class="text-xs text-slate-600 mt-1 font-medium">官方参考 MCP 服务器合集</p>
+                  <div class="mt-2"><span class="cmd-pill text-[10.5px]">filesystem · git · fetch · memory</span></div>
+                </div>
+
+                <!-- Repo 07 -->
+                <div id="repo-07" data-repo="07" data-group="bots" onclick="openRepoModal('07')" class="flat-card repo-card p-3.5">
+                  <div class="flex items-center justify-between mb-1">
+                    <span class="px-2 py-0.5 rounded-md bg-emerald-600 text-white font-mono-code font-bold text-xs">07</span>
+                    <span class="font-mono-code text-xs font-bold text-amber-600">★ 35.1K</span>
+                  </div>
+                  <div class="font-mono-code font-bold text-[13px] text-slate-900 truncate">github/github-mcp-server</div>
+                  <p class="text-xs text-slate-600 mt-1 font-medium">GitHub 官方 MCP 操作工具集</p>
+                  <div class="mt-2"><span class="cmd-pill text-[10.5px]">issues · PRs · actions</span></div>
+                </div>
+              </div>
+
+              <!-- 拆解计划演示框 -->
+              <div id="card-plan" data-group="bots" class="flat-card border-emerald-400 bg-emerald-50/70 p-3.5">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="font-mono-code font-extrabold text-xs text-emerald-950">📋 plan · 项目 "offline mode" (离线模式拆解)</span>
+                  <span class="text-[11px] font-bold text-emerald-800">目录隔离，零冲突</span>
+                </div>
+                <div class="space-y-1.5 font-mono-code text-xs">
+                  <div class="flex items-center justify-between bg-white px-2.5 py-1 rounded-lg border border-emerald-200">
+                    <span><strong class="text-amber-700">Slice A</strong> 同步引擎 <span class="text-slate-500">src/sync/**</span></span>
+                    <span class="font-bold text-amber-700">→ eng bot · sync</span>
+                  </div>
+                  <div class="flex items-center justify-between bg-white px-2.5 py-1 rounded-lg border border-emerald-200">
+                    <span><strong class="text-amber-700">Slice B</strong> 设置界面 <span class="text-slate-500">src/ui/settings/**</span></span>
+                    <span class="font-bold text-amber-700">→ eng bot · UI</span>
+                  </div>
+                  <div class="flex items-center justify-between bg-white px-2.5 py-1 rounded-lg border border-emerald-200">
+                    <span><strong class="text-amber-700">Slice C</strong> 帧率预算 <span class="text-slate-500">src/render/**</span></span>
+                    <span class="font-bold text-amber-700">→ eng bot · perf</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- ==================== STAGE 3: 蜂群并行编码集群 ==================== -->
+        <section id="stage3-section" data-group="bots" class="relative pt-2">
+          <!-- 阶段横幅标签 -->
+          <div class="flex items-center justify-center gap-6 mb-4">
+            <span class="px-3 py-1 rounded-full bg-amber-100 border border-amber-300 font-mono-code text-xs font-extrabold text-amber-900">
+              STAGE 2 → 3 · 负责人分发切片上下文 (lead + context)
+            </span>
+          </div>
+
+          <div class="grid grid-cols-3 gap-6">
+
+            <!-- Eng Bot 1: sync -->
+            <div id="eng-sync" class="flat-card card-amber p-4 bg-amber-50/40">
+              <div class="flex items-center gap-3 mb-3">
+                <div class="w-11 h-11 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0 shadow">
+                  <svg class="w-7 h-7" viewBox="0 0 32 32" fill="none">
+                    <rect x="6" y="7" width="20" height="19" rx="5" fill="#FDE68A"/>
+                    <rect x="11" y="13" width="2.4" height="4.5" rx="1.2" fill="#78350F"/>
+                    <rect x="18.6" y="13" width="2.4" height="4.5" rx="1.2" fill="#78350F"/>
+                  </svg>
+                </div>
+                <div>
+                  <div class="flex items-center gap-2">
+                    <h3 class="font-mono-code font-black text-base text-slate-900">eng bot · sync</h3>
+                    <span class="text-[10.5px] font-bold px-1.5 py-0.5 rounded bg-amber-200 text-amber-950">Bot #3</span>
+                  </div>
+                  <p class="text-[11.5px] font-bold text-amber-800">Slice A · poteto-mode: 单一任务、无冗余代码、已验证</p>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-3 gap-2">
+                <div class="bg-white rounded-xl p-2.5 border border-amber-200 flex flex-col justify-between">
+                  <div>
+                    <div class="text-[10.5px] font-mono-code text-slate-400">☁ cloud agent 1</div>
+                    <div class="font-bold text-xs text-slate-900 mt-0.5">队列写入</div>
+                    <div class="font-mono-code text-[10.5px] text-slate-500 mt-0.5 truncate">feat/sync-queue</div>
+                  </div>
+                  <div class="mt-2">
+                    <div class="text-[10.5px] font-bold text-amber-600">● 运行中 6m</div>
+                    <div class="w-full h-1.5 bg-slate-100 rounded-full mt-1 overflow-hidden">
+                      <div class="w-2/3 h-full bg-amber-500 rounded-full"></div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="bg-white rounded-xl p-2.5 border border-emerald-200 flex flex-col justify-between">
+                  <div>
+                    <div class="text-[10.5px] font-mono-code text-slate-400">☁ cloud agent 2</div>
+                    <div class="font-bold text-xs text-slate-900 mt-0.5">冲突合并</div>
+                    <div class="font-mono-code text-[10.5px] text-slate-500 mt-0.5 truncate">feat/conflicts</div>
+                  </div>
+                  <div class="mt-2">
+                    <div class="text-[10.5px] font-bold text-emerald-600">✓ 已完成</div>
+                    <div class="w-full h-1.5 bg-emerald-500 rounded-full mt-1"></div>
+                  </div>
+                </div>
+
+                <div class="bg-white rounded-xl p-2.5 border border-slate-200 flex flex-col justify-between">
+                  <div>
+                    <div class="text-[10.5px] font-mono-code text-slate-400">☁ cloud agent 3</div>
+                    <div class="font-bold text-xs text-slate-900 mt-0.5">断网重连回放</div>
+                    <div class="font-mono-code text-[10.5px] text-slate-500 mt-0.5 truncate">feat/replay</div>
+                  </div>
+                  <div class="mt-2">
+                    <div class="text-[10.5px] font-bold text-slate-400">○ 排队中</div>
+                    <div class="w-full h-1.5 bg-slate-100 rounded-full mt-1"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Eng Bot 2: UI -->
+            <div id="eng-ui" class="flat-card card-amber p-4 bg-amber-50/40">
+              <div class="flex items-center gap-3 mb-3">
+                <div class="w-11 h-11 rounded-xl bg-amber-400 text-white flex items-center justify-center shrink-0 shadow">
+                  <svg class="w-7 h-7" viewBox="0 0 32 32" fill="none">
+                    <rect x="6" y="7" width="20" height="19" rx="5" fill="#FEF3C7"/>
+                    <rect x="11" y="13" width="2.4" height="4.5" rx="1.2" fill="#78350F"/>
+                    <rect x="18.6" y="13" width="2.4" height="4.5" rx="1.2" fill="#78350F"/>
+                  </svg>
+                </div>
+                <div>
+                  <div class="flex items-center gap-2">
+                    <h3 class="font-mono-code font-black text-base text-slate-900">eng bot · UI</h3>
+                    <span class="text-[10.5px] font-bold px-1.5 py-0.5 rounded bg-amber-200 text-amber-950">Bot #4</span>
+                  </div>
+                  <p class="text-[11.5px] font-bold text-amber-800">Slice B · poteto-mode: 单一任务、无冗余代码、已验证</p>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-3 gap-2">
+                <div class="bg-white rounded-xl p-2.5 border border-emerald-200 flex flex-col justify-between">
+                  <div>
+                    <div class="text-[10.5px] font-mono-code text-slate-400">☁ cloud agent 1</div>
+                    <div class="font-bold text-xs text-slate-900 mt-0.5">设置面板</div>
+                    <div class="font-mono-code text-[10.5px] text-slate-500 mt-0.5 truncate">ui/settings</div>
+                  </div>
+                  <div class="mt-2">
+                    <div class="text-[10.5px] font-bold text-emerald-600">✓ 已完成</div>
+                    <div class="w-full h-1.5 bg-emerald-500 rounded-full mt-1"></div>
+                  </div>
+                </div>
+
+                <div class="bg-white rounded-xl p-2.5 border border-amber-200 flex flex-col justify-between">
+                  <div>
+                    <div class="text-[10.5px] font-mono-code text-slate-400">☁ cloud agent 2</div>
+                    <div class="font-bold text-xs text-slate-900 mt-0.5">空状态占位</div>
+                    <div class="font-mono-code text-[10.5px] text-slate-500 mt-0.5 truncate">ui/empty-states</div>
+                  </div>
+                  <div class="mt-2">
+                    <div class="text-[10.5px] font-bold text-amber-600">● 运行中 3m</div>
+                    <div class="w-full h-1.5 bg-slate-100 rounded-full mt-1 overflow-hidden">
+                      <div class="w-1/2 h-full bg-amber-500 rounded-full"></div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="bg-white rounded-xl p-2.5 border border-sky-200 flex flex-col justify-between">
+                  <div>
+                    <div class="text-[10.5px] font-mono-code text-slate-400">☁ cloud agent 3</div>
+                    <div class="font-bold text-xs text-slate-900 mt-0.5">无障碍通行</div>
+                    <div class="font-mono-code text-[10.5px] text-slate-500 mt-0.5 truncate">ui/a11y</div>
+                  </div>
+                  <div class="mt-2">
+                    <div class="text-[10.5px] font-bold text-sky-600">◐ 自动验证中</div>
+                    <div class="w-full h-1.5 bg-sky-200 rounded-full mt-1 overflow-hidden">
+                      <div class="w-4/5 h-full bg-sky-500 rounded-full"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Eng Bot 3: perf -->
+            <div id="eng-perf" class="flat-card card-amber p-4 bg-amber-50/40">
+              <div class="flex items-center gap-3 mb-3">
+                <div class="w-11 h-11 rounded-xl bg-amber-700 text-white flex items-center justify-center shrink-0 shadow">
+                  <svg class="w-7 h-7" viewBox="0 0 32 32" fill="none">
+                    <rect x="6" y="7" width="20" height="19" rx="5" fill="#D97706"/>
+                    <rect x="11" y="13" width="2.4" height="4.5" rx="1.2" fill="#FFFBEB"/>
+                    <rect x="18.6" y="13" width="2.4" height="4.5" rx="1.2" fill="#FFFBEB"/>
+                  </svg>
+                </div>
+                <div>
+                  <div class="flex items-center gap-2">
+                    <h3 class="font-mono-code font-black text-base text-slate-900">eng bot · perf</h3>
+                    <span class="text-[10.5px] font-bold px-1.5 py-0.5 rounded bg-amber-200 text-amber-950">Bot #5</span>
+                  </div>
+                  <p class="text-[11.5px] font-bold text-amber-800">Slice C · poteto-mode: 单一任务、无冗余代码、已验证</p>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-3 gap-2">
+                <div class="bg-white rounded-xl p-2.5 border border-amber-200 flex flex-col justify-between">
+                  <div>
+                    <div class="text-[10.5px] font-mono-code text-slate-400">☁ cloud agent 1</div>
+                    <div class="font-bold text-xs text-slate-900 mt-0.5">8ms 帧率保障</div>
+                    <div class="font-mono-code text-[10.5px] text-slate-500 mt-0.5 truncate">perf/frames</div>
+                  </div>
+                  <div class="mt-2">
+                    <div class="text-[10.5px] font-bold text-amber-600">● 运行中 11m</div>
+                    <div class="w-full h-1.5 bg-slate-100 rounded-full mt-1 overflow-hidden">
+                      <div class="w-3/4 h-full bg-amber-500 rounded-full"></div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="bg-white rounded-xl p-2.5 border border-emerald-200 flex flex-col justify-between">
+                  <div>
+                    <div class="text-[10.5px] font-mono-code text-slate-400">☁ cloud agent 2</div>
+                    <div class="font-bold text-xs text-slate-900 mt-0.5">冷启动追踪</div>
+                    <div class="font-mono-code text-[10.5px] text-slate-500 mt-0.5 truncate">perf/startup</div>
+                  </div>
+                  <div class="mt-2">
+                    <div class="text-[10.5px] font-bold text-emerald-600">✓ 已完成</div>
+                    <div class="w-full h-1.5 bg-emerald-500 rounded-full mt-1"></div>
+                  </div>
+                </div>
+
+                <div class="bg-white rounded-xl p-2.5 border border-emerald-200 flex flex-col justify-between">
+                  <div>
+                    <div class="text-[10.5px] font-mono-code text-slate-400">☁ cloud agent 3</div>
+                    <div class="font-bold text-xs text-slate-900 mt-0.5">删除死代码</div>
+                    <div class="font-mono-code text-[10.5px] text-slate-500 mt-0.5 truncate">chore/knip</div>
+                  </div>
+                  <div class="mt-2">
+                    <div class="text-[10.5px] font-bold text-emerald-600">✓ 已完成</div>
+                    <div class="w-full h-1.5 bg-emerald-500 rounded-full mt-1"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <div class="flex justify-center mt-3">
+            <span class="px-3.5 py-1 rounded-full bg-slate-800 text-white font-mono-code text-xs font-bold shadow">
+              STAGE 3 · 蜂群并行开发：每个 Agent 独占一个独立 Git 分支 (one branch per agent)
+            </span>
+          </div>
+        </section>
+
+        <!-- ==================== LAYERS 1–2: 架构与 CI 门禁 ==================== -->
+        <section id="layers12-section" data-group="trust" class="flat-card border-2 border-slate-900 bg-white p-5 shadow-[0_6px_0_#0F172A]">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-2.5 border-b-2 border-slate-100">
+            <div class="flex items-center gap-3">
+              <span class="px-3 py-1 rounded-lg bg-slate-900 text-white font-mono-code font-black text-sm">LAYERS 1–2</span>
+              <h2 class="text-xl font-black text-slate-900">让写坏代码成为不可能 · 架构隔离与 CI 门禁</h2>
+            </div>
+            <span class="px-3 py-1 rounded-full bg-rose-100 border border-rose-300 text-rose-800 text-xs font-extrabold">
+              🛡️ 每个 PR 必须先过此关，无一例外
+            </span>
+          </div>
+
+          <!-- 5 个检查仓库横向一字排开 (Repos 08 - 12) -->
+          <div class="grid grid-cols-5 gap-3.5 mb-4">
+            <!-- Repo 08 -->
+            <div id="repo-08" data-repo="08" data-group="trust" onclick="openRepoModal('08')" class="flat-card repo-card p-3.5 bg-slate-50/70 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-1">
+                  <span class="px-2 py-0.5 rounded bg-slate-800 text-white font-mono-code font-bold text-xs">08</span>
+                  <span class="font-mono-code text-xs font-bold text-amber-600">★ 7.5K</span>
+                </div>
+                <div class="font-mono-code font-bold text-[13px] text-slate-900 truncate">sverweij/dependency-cruiser</div>
+                <p class="text-xs text-slate-600 mt-1 font-medium">强制执行模块依赖边界，杜绝跨层调用</p>
+              </div>
+              <div class="mt-2"><span class="cmd-pill text-[11px]">▸ npx depcruise src</span></div>
+            </div>
+
+            <!-- Repo 09 -->
+            <div id="repo-09" data-repo="09" data-group="trust" onclick="openRepoModal('09')" class="flat-card repo-card p-3.5 bg-slate-50/70 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-1">
+                  <span class="px-2 py-0.5 rounded bg-slate-800 text-white font-mono-code font-bold text-xs">09</span>
+                  <span class="font-mono-code text-xs font-bold text-amber-600">★ 23.9K</span>
+                </div>
+                <div class="font-mono-code font-bold text-[13px] text-slate-900 truncate">oxc-project/oxc</div>
+                <p class="text-xs text-slate-600 mt-1 font-medium">基于 Rust 的极速 Linter，毫秒级完成校验</p>
+              </div>
+              <div class="mt-2"><span class="cmd-pill text-[11px]">▸ npx oxlint</span></div>
+            </div>
+
+            <!-- Repo 10 -->
+            <div id="repo-10" data-repo="10" data-group="trust" onclick="openRepoModal('10')" class="flat-card repo-card p-3.5 bg-slate-50/70 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-1">
+                  <span class="px-2 py-0.5 rounded bg-slate-800 text-white font-mono-code font-bold text-xs">10</span>
+                  <span class="font-mono-code text-xs font-bold text-amber-600">★ 12.8K</span>
+                </div>
+                <div class="font-mono-code font-bold text-[13px] text-slate-900 truncate">webpro-nl/knip</div>
+                <p class="text-xs text-slate-600 mt-1 font-medium">自动清理未使用的死代码与冗余依赖项</p>
+              </div>
+              <div class="mt-2"><span class="cmd-pill text-[11px]">▸ npx knip</span></div>
+            </div>
+
+            <!-- Repo 11 -->
+            <div id="repo-11" data-repo="11" data-group="trust" onclick="openRepoModal('11')" class="flat-card repo-card p-3.5 bg-slate-50/70 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-1">
+                  <span class="px-2 py-0.5 rounded bg-slate-800 text-white font-mono-code font-bold text-xs">11</span>
+                  <span class="font-mono-code text-xs font-bold text-amber-600">★ 9.3K</span>
+                </div>
+                <div class="font-mono-code font-bold text-[13px] text-slate-900 truncate">evilmartians/lefthook</div>
+                <p class="text-xs text-slate-600 mt-1 font-medium">每次 Git Push 前本地强制触发检查钩子</p>
+              </div>
+              <div class="mt-2"><span class="cmd-pill text-[11px]">▸ lefthook install</span></div>
+            </div>
+
+            <!-- Repo 12 -->
+            <div id="repo-12" data-repo="12" data-group="trust" onclick="openRepoModal('12')" class="flat-card repo-card p-3.5 bg-slate-50/70 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-1">
+                  <span class="px-2 py-0.5 rounded bg-slate-800 text-white font-mono-code font-bold text-xs">12</span>
+                  <span class="font-mono-code text-xs font-bold text-amber-600">★ 72.9K</span>
+                </div>
+                <div class="font-mono-code font-bold text-[13px] text-slate-900 truncate">nektos/act</div>
+                <p class="text-xs text-slate-600 mt-1 font-medium">在本地提前运行完整 GitHub Actions CI 流水线</p>
+              </div>
+              <div class="mt-2"><span class="cmd-pill text-[11px]">▸ act pull_request</span></div>
+            </div>
+          </div>
+
+          <!-- 底部两条工程哲学原则 -->
+          <div class="grid grid-cols-2 gap-4">
+            <div class="rounded-xl bg-amber-50/80 border border-amber-300 px-4 py-2.5 flex items-start gap-3">
+              <span class="px-2 py-0.5 rounded bg-amber-600 text-white font-mono-code font-bold text-xs shrink-0 mt-0.5">Layer 1</span>
+              <div class="text-xs text-slate-800 leading-relaxed">
+                <strong class="text-amber-950">代码库物理隔离（让走捷径成为不可能）：</strong>主进程代码绝不混入渲染进程；不在代码里残留坏注释，防止 AI 看到后盲目复制模仿。
+              </div>
+            </div>
+            <div class="rounded-xl bg-amber-50/80 border border-amber-300 px-4 py-2.5 flex items-start gap-3">
+              <span class="px-2 py-0.5 rounded bg-amber-600 text-white font-mono-code font-bold text-xs shrink-0 mt-0.5">Layer 2</span>
+              <div class="text-xs text-slate-800 leading-relaxed">
+                <strong class="text-amber-950">Lint + 本地 CI 门禁（先立规矩，再还技术债）：</strong>先把静态检查规则写死锁紧，再让 Agent 逐个 PR 自动清理历史技术债。
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== LAYERS 3–4: 规则与代码审查 ==================== -->
+        <section id="layers34-section" data-group="trust" class="relative">
+          <div class="grid grid-cols-12 gap-6 items-center">
+
+            <!-- 左列：Repo 13 Semgrep + 规则示例 (4列) -->
+            <div class="col-span-4 flex flex-col gap-3">
+              <div id="repo-13" data-repo="13" data-group="trust" onclick="openRepoModal('13')" class="flat-card repo-card p-4">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="px-2 py-0.5 rounded-md bg-rose-600 text-white font-mono-code font-bold text-xs">13</span>
+                  <span class="font-mono-code text-xs font-bold text-amber-600">★ 18.3K</span>
+                </div>
+                <div class="font-mono-code font-bold text-sm text-slate-900">semgrep/semgrep</div>
+                <p class="text-xs text-slate-600 mt-1 font-medium">用自定义确定性静态规则替代模糊的 Prompt 叮嘱</p>
+                <div class="mt-2"><span class="cmd-pill text-[11px]">▸ semgrep scan --config rules/</span></div>
+              </div>
+
+              <div class="rounded-xl bg-rose-50/70 border border-rose-200 p-3 text-xs">
+                <div class="font-mono-code font-bold text-rose-900 mb-1">📌 静态规则示例 (rule example)</div>
+                <div class="font-mono-code text-[11.5px] text-slate-700 bg-white px-2.5 py-1.5 rounded-lg border border-rose-200">
+                  ban: 禁止客户端代码出现特定豁免注释（防止 Agent 复制当借口）
+                </div>
+              </div>
+            </div>
+
+            <!-- 中列：review bot (4列) -->
+            <div class="col-span-4">
+              <div id="card-reviewbot" data-group="bots trust" class="flat-card card-rose p-5 bg-rose-50/40">
+                <div class="flex items-center gap-3.5 mb-3">
+                  <!-- review bot 红色小吉祥物 SVG -->
+                  <div class="w-13 h-13 rounded-2xl bg-rose-600 text-white flex items-center justify-center shrink-0 shadow-md p-2">
+                    <svg class="w-9 h-9" viewBox="0 0 36 36" fill="none">
+                      <path d="M8 18C8 11 12.5 7 18 7C23.5 7 28 11 28 18V27C28 28.5 26.5 29.5 25 29L22 27.5L18 29.5L14 27.5L11 29C9.5 29.5 8 28.5 8 27V18Z" fill="#FDA4AF"/>
+                      <rect x="13" y="15" width="2.5" height="5" rx="1.2" fill="#881337"/>
+                      <rect x="20.5" y="15" width="2.5" height="5" rx="1.2" fill="#881337"/>
+                    </svg>
+                  </div>
+                  <div>
+                    <div class="flex items-center gap-2">
+                      <h2 class="text-xl font-black text-rose-950">review bot · 代码审查员</h2>
+                      <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-200 text-rose-900">Bot #6</span>
+                    </div>
+                    <p class="font-mono-code text-xs font-extrabold text-rose-700 mt-0.5">LAYERS 3–4 · 先跑规则，再做深度审查</p>
+                  </div>
+                </div>
+
+                <ul class="space-y-2 text-[13.5px] text-slate-800 font-medium pl-1">
+                  <li class="flex items-center gap-2">
+                    <span class="w-1.5 h-1.5 rounded-full bg-rose-600"></span>
+                    <span>规则 + 技能 = 方向指引，而非死板教条</span>
+                  </li>
+                  <li class="flex items-center gap-2">
+                    <span class="w-1.5 h-1.5 rounded-full bg-rose-600"></span>
+                    <span>编码风格指南 + <strong>人类经验补齐盲区</strong></span>
+                  </li>
+                  <li class="flex items-center gap-2">
+                    <span class="w-1.5 h-1.5 rounded-full bg-rose-600"></span>
+                    <span class="text-rose-900 font-extrabold">铁律：绝不审查自己编写的代码</span>
+                  </li>
+                </ul>
+              </div>
+            </div>
+
+            <!-- 右列：Repo 14 reviewdog + PR 评论示例 (4列) -->
+            <div class="col-span-4 flex flex-col gap-3">
+              <div id="repo-14" data-repo="14" data-group="trust" onclick="openRepoModal('14')" class="flat-card repo-card p-4">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="px-2 py-0.5 rounded-md bg-rose-600 text-white font-mono-code font-bold text-xs">14</span>
+                  <span class="font-mono-code text-xs font-bold text-amber-600">★ 9.8K</span>
+                </div>
+                <div class="font-mono-code font-bold text-sm text-slate-900">reviewdog/reviewdog</div>
+                <p class="text-xs text-slate-600 mt-1 font-medium">将 Linter 与静态扫描结果自动发表为 PR 行内评论</p>
+                <div class="mt-2"><span class="cmd-pill text-[11px]">▸ reviewdog -reporter=github-pr-review</span></div>
+              </div>
+
+              <div class="rounded-xl bg-rose-50/70 border border-rose-200 p-3 text-xs">
+                <div class="font-mono-code font-bold text-rose-900 mb-1">💬 Bot 自动评论示例 (bot comment)</div>
+                <div class="font-mono-code text-[11.5px] text-slate-700 bg-white px-2.5 py-1.5 rounded-lg border border-rose-200">
+                  knip: 检测到未使用的导出 queueV1 · src/sync/legacy.ts
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- ==================== STAGE 5 & 6 (LAYER 5): 真机实测与决策闭环 ==================== -->
+        <section id="layer5-section" data-group="trust" class="relative pt-1">
+          <div class="flex justify-center mb-4">
+            <span class="px-3.5 py-1 rounded-full bg-sky-100 border border-sky-300 font-mono-code text-xs font-extrabold text-sky-900">
+              STAGE 5 · 带来痛感的硬约束 · 真机浏览器实测 (guidance that bites)
+            </span>
+          </div>
+
+          <div class="grid grid-cols-12 gap-6 items-center">
+
+            <!-- 左列：2x2 浏览器与性能实测工具矩阵 Repos 15 - 18 (5列) -->
+            <div class="col-span-5 grid grid-cols-2 gap-3.5">
+              <!-- Repo 15 -->
+              <div id="repo-15" data-repo="15" data-group="trust" onclick="openRepoModal('15')" class="flat-card repo-card p-3.5 flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between mb-1">
+                    <span class="px-2 py-0.5 rounded-md bg-sky-600 text-white font-mono-code font-bold text-xs">15</span>
+                    <span class="font-mono-code text-xs font-bold text-amber-600">★ 251</span>
+                  </div>
+                  <div class="font-mono-code font-bold text-[12.5px] text-slate-900 truncate">poteto/verification-skill-example</div>
+                  <p class="text-xs text-slate-600 mt-1 font-medium">验证技能 + 产品功能覆盖地图</p>
+                </div>
+                <div class="mt-2"><span class="cmd-pill text-[11px]">▸ Atlas demo app</span></div>
+              </div>
+
+              <!-- Repo 16 -->
+              <div id="repo-16" data-repo="16" data-group="trust" onclick="openRepoModal('16')" class="flat-card repo-card p-3.5 flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between mb-1">
+                    <span class="px-2 py-0.5 rounded-md bg-sky-600 text-white font-mono-code font-bold text-xs">16</span>
+                    <span class="font-mono-code text-xs font-bold text-amber-600">★ 62.2K</span>
+                  </div>
+                  <div class="font-mono-code font-bold text-[12.5px] text-slate-900 truncate">ChromeDevTools/chrome-devtools-mcp</div>
+                  <p class="text-xs text-slate-600 mt-1 font-medium">Agent 直接操控真实 Chrome 浏览器</p>
+                </div>
+                <div class="mt-2"><span class="cmd-pill text-[10.5px]">▸ npx chrome-devtools-mcp@latest</span></div>
+              </div>
+
+              <!-- Repo 17 -->
+              <div id="repo-17" data-repo="17" data-group="trust" onclick="openRepoModal('17')" class="flat-card repo-card p-3.5 flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between mb-1">
+                    <span class="px-2 py-0.5 rounded-md bg-sky-600 text-white font-mono-code font-bold text-xs">17</span>
+                    <span class="font-mono-code text-xs font-bold text-amber-600">★ 40.8K</span>
+                  </div>
+                  <div class="font-mono-code font-bold text-[12.5px] text-slate-900 truncate">microsoft/playwright-mcp</div>
+                  <p class="text-xs text-slate-600 mt-1 font-medium">模拟点击、界面快照截图与自动断言</p>
+                </div>
+                <div class="mt-2"><span class="cmd-pill text-[10.5px]">▸ npx @playwright/mcp@latest</span></div>
+              </div>
+
+              <!-- Repo 18 -->
+              <div id="repo-18" data-repo="18" data-group="trust" onclick="openRepoModal('18')" class="flat-card repo-card p-3.5 flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between mb-1">
+                    <span class="px-2 py-0.5 rounded-md bg-sky-600 text-white font-mono-code font-bold text-xs">18</span>
+                    <span class="font-mono-code text-xs font-bold text-amber-600">★ 31.3K</span>
+                  </div>
+                  <div class="font-mono-code font-bold text-[12.5px] text-slate-900 truncate">GoogleChrome/lighthouse</div>
+                  <p class="text-xs text-slate-600 mt-1 font-medium">性能自动化审计 + 帧率预算门禁</p>
+                </div>
+                <div class="mt-2"><span class="cmd-pill text-[10.5px]">▸ npx lighthouse &lt;preview-url&gt;</span></div>
+              </div>
+            </div>
+
+            <!-- 中列：QA bot (4列) -->
+            <div class="col-span-4">
+              <div id="card-qabot" data-group="bots trust" class="flat-card card-sky p-5 bg-sky-50/40">
+                <div class="flex items-center gap-3.5 mb-3">
+                  <!-- QA bot 蓝色小吉祥物 SVG -->
+                  <div class="w-13 h-13 rounded-2xl bg-sky-600 text-white flex items-center justify-center shrink-0 shadow-md p-2">
+                    <svg class="w-9 h-9" viewBox="0 0 36 36" fill="none">
+                      <rect x="7" y="8" width="22" height="20" rx="7" fill="#7DD3FC"/>
+                      <rect x="13" y="15" width="2.6" height="5" rx="1.3" fill="#0C4A6E"/>
+                      <rect x="20.4" y="15" width="2.6" height="5" rx="1.3" fill="#0C4A6E"/>
+                    </svg>
+                  </div>
+                  <div>
+                    <div class="flex items-center gap-2">
+                      <h2 class="text-xl font-black text-sky-950">QA bot · 真机质检员</h2>
+                      <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-sky-200 text-sky-900">Bot #7</span>
+                    </div>
+                    <p class="font-mono-code text-xs font-extrabold text-sky-700 mt-0.5">LAYER 5 · 没有实测证据，就不许提 PR</p>
+                  </div>
+                </div>
+
+                <ul class="space-y-2 text-[13.5px] text-slate-800 font-medium pl-1">
+                  <li class="flex items-center gap-2">
+                    <span class="w-1.5 h-1.5 rounded-full bg-sky-600"></span>
+                    <span><strong>Control Glass：</strong>基于 Chrome DevTools 的可视化控制层</span>
+                  </li>
+                  <li class="flex items-center gap-2">
+                    <span class="w-1.5 h-1.5 rounded-full bg-sky-600"></span>
+                    <span>每次自动化运行自动刷新 <strong>功能地图 (Feature Map)</strong></span>
+                  </li>
+                  <li class="flex items-center gap-2">
+                    <span class="w-1.5 h-1.5 rounded-full bg-sky-600"></span>
+                    <span>帧率红线：<strong>60fps 下 ≤16ms · 120fps 下 ≤8ms</strong></span>
+                  </li>
+                </ul>
+              </div>
+            </div>
+
+            <!-- 右列：菱形验证决策点 proven? (3列) -->
+            <div class="col-span-3 flex flex-col items-center justify-center">
+              <div id="card-proven" data-group="trust" class="diamond-box">
+                <div class="diamond-inner">
+                  <div class="text-lg font-black text-sky-950">已验证通过?</div>
+                  <div class="font-mono-code text-xs font-bold text-sky-700 mt-0.5">proven?</div>
+                  <div class="text-[11.5px] font-semibold text-slate-600 mt-1">测试 · 预览 · 路径</div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- ==================== 底部外环哨兵 (Scout) 与 最终 PR 输出 ==================== -->
+        <section class="relative pt-2">
+          <div class="grid grid-cols-12 gap-6 items-center">
+
+            <!-- 左列：Repos 19 - 20 (5列) -->
+            <div class="col-span-5 grid grid-cols-2 gap-3.5">
+              <!-- Repo 19 -->
+              <div id="repo-19" data-repo="19" data-group="outer" onclick="openRepoModal('19')" class="flat-card repo-card p-3.5 flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between mb-1">
+                    <span class="px-2 py-0.5 rounded-md bg-fuchsia-600 text-white font-mono-code font-bold text-xs">19</span>
+                    <span class="font-mono-code text-xs font-bold text-amber-600">★ 1.9K</span>
+                  </div>
+                  <div class="font-mono-code font-bold text-[12.5px] text-slate-900 truncate">korotovsky/slack-mcp-server</div>
+                  <p class="text-xs text-slate-600 mt-1 font-medium">Slack 讨论串自动唤醒 Bot 处理问题</p>
+                </div>
+                <div class="mt-2 pt-1.5 border-t border-slate-100 text-[11px] font-bold text-fuchsia-700">
+                  🔌 接入 Scout（监听讨论线程）
+                </div>
+              </div>
+
+              <!-- Repo 20 -->
+              <div id="repo-20" data-repo="20" data-group="outer" onclick="openRepoModal('20')" class="flat-card repo-card p-3.5 flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between mb-1">
+                    <span class="px-2 py-0.5 rounded-md bg-fuchsia-600 text-white font-mono-code font-bold text-xs">20</span>
+                    <span class="font-mono-code text-xs font-bold text-amber-600">★ 23.4K</span>
+                  </div>
+                  <div class="font-mono-code font-bold text-[12.5px] text-slate-900 truncate">renovatebot/renovate</div>
+                  <p class="text-xs text-slate-600 mt-1 font-medium">按周定时自动扫描并升级项目依赖包</p>
+                </div>
+                <div class="mt-2 pt-1.5 border-t border-slate-100">
+                  <span class="cmd-pill text-[11px]">▸ renovate.json · weekly</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- 中列：scout 外环哨兵 (4列) -->
+            <div class="col-span-4">
+              <div class="flex justify-center mb-2">
+                <span class="px-3 py-0.5 rounded-full bg-fuchsia-100 border border-fuchsia-300 font-mono-code text-[11.5px] font-extrabold text-fuchsia-900">
+                  STAGE 6 · 证明它真能跑通 (prove it works)
+                </span>
+              </div>
+
+              <div id="card-scout" data-group="bots outer" class="flat-card card-pink p-4 bg-fuchsia-50/40">
+                <div class="flex items-center gap-3.5">
+                  <!-- scout 粉色小吉祥物 SVG -->
+                  <div class="w-12 h-12 rounded-2xl bg-fuchsia-600 text-white flex items-center justify-center shrink-0 shadow-md p-2">
+                    <svg class="w-8 h-8" viewBox="0 0 36 36" fill="none">
+                      <path d="M18 6C12 6 8 11 8 18V27H28V18C28 11 24 6 18 6Z" fill="#F0ABFC"/>
+                      <rect x="13" y="15" width="2.5" height="5" rx="1.2" fill="#701A75"/>
+                      <rect x="20.5" y="15" width="2.5" height="5" rx="1.2" fill="#701A75"/>
+                    </svg>
+                  </div>
+                  <div>
+                    <div class="flex items-center gap-2">
+                      <h2 class="text-lg font-black text-fuchsia-950">scout · 外环哨兵</h2>
+                      <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-fuchsia-200 text-fuchsia-900">外环监控</span>
+                    </div>
+                    <p class="font-mono-code text-xs font-bold text-fuchsia-700">outer loop: Slack 讨论 · Sentry 线上报错</p>
+                    <p class="text-xs text-rose-700 font-bold mt-1">
+                      ⚠️ 仅在 Layers 1–3 建成后才启用，否则只会全自动制造垃圾 PR
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 右列：最终 PR 合并卡片 (3列) -->
+            <div class="col-span-3">
+              <div id="card-pr" data-group="trust" class="flat-card card-emerald p-4 bg-emerald-50/60">
+                <div class="flex items-center justify-between mb-1.5">
+                  <span class="font-mono-code font-black text-sm text-emerald-950">🔀 PR · offline sync queue</span>
+                  <span class="px-2 py-0.5 rounded bg-emerald-600 text-white font-mono-code text-[11px] font-bold">READY</span>
+                </div>
+                <div class="font-mono-code text-[11.5px] text-slate-600 mb-2">
+                  feat/sync-queue ← main · <span class="text-emerald-700 font-bold">+284</span> <span class="text-rose-600 font-bold">-31</span>
+                </div>
+                <div class="flex flex-wrap gap-1.5 mb-2.5 font-mono-code text-[11px] font-bold text-emerald-800">
+                  <span class="bg-white px-2 py-0.5 rounded border border-emerald-300">✓ lint</span>
+                  <span class="bg-white px-2 py-0.5 rounded border border-emerald-300">✓ CI</span>
+                  <span class="bg-white px-2 py-0.5 rounded border border-emerald-300">✓ review</span>
+                  <span class="bg-white px-2 py-0.5 rounded border border-emerald-300">✓ Control Glass</span>
+                </div>
+                <div class="text-xs text-slate-800 border-t border-emerald-200 pt-2 space-y-1">
+                  <div><strong>人类收件箱：</strong>批准合并 (settle) · 暂缓 · 转向</div>
+                  <div class="text-emerald-900 font-extrabold">🏁 人类按验证证据决定合并、暂缓或退回</div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- ==================== 底部终端状态栏 ==================== -->
+        <footer class="bg-slate-900 text-slate-200 rounded-2xl px-6 py-3.5 flex flex-wrap items-center justify-between font-mono-code text-xs shadow-lg">
+          <div class="flex items-center gap-3">
+            <div class="flex items-center gap-1.5">
+              <span class="w-3 h-3 rounded-full bg-rose-500"></span>
+              <span class="w-3 h-3 rounded-full bg-amber-400"></span>
+              <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
+            </div>
+            <span class="text-emerald-400 font-bold">$ grokbot factory --from poteto --repos 20 --lang zh-CN</span>
+          </div>
+          <div class="text-slate-400">
+            ★ 星标为图解快照 · 角色与流程用于阅读，任务切片和运行状态为示意
+          </div>
+        </footer>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- 仓库详情弹窗 Drawer / Modal -->
+  <div id="repo-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4" onclick="closeRepoModal(event)">
+    <div class="bg-white border-2 border-slate-900 rounded-2xl max-w-lg w-full p-6 shadow-[0_12px_0_#0F172A] relative" onclick="event.stopPropagation()">
+      <button onclick="closeRepoModal()" class="absolute top-4 right-4 w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold flex items-center justify-center cursor-pointer">✕</button>
+      <div class="flex items-center gap-2.5 mb-2">
+        <span id="modal-badge" class="px-2.5 py-1 rounded-lg bg-slate-900 text-white font-mono-code font-bold text-sm">01</span>
+        <span id="modal-stars" class="font-mono-code text-sm font-bold text-amber-600">★ 22.5K</span>
+        <span id="modal-stage" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700">Stage 1</span>
+      </div>
+      <h3 id="modal-title" class="font-mono-code text-xl font-black text-slate-900 mb-2">cursor/plugins</h3>
+      <p id="modal-desc" class="text-sm text-slate-700 leading-relaxed mb-4">详细说明</p>
+      <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 mb-4">
+        <div class="text-xs font-bold text-slate-500 mb-1">典型调用命令 / 配置方式</div>
+        <code id="modal-cmd" class="font-mono-code text-xs font-semibold text-slate-900">/setup-pstack</code>
+      </div>
+      <div class="flex items-center justify-between gap-3">
+        <button onclick="copyRepoUrl()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold cursor-pointer">
+          📋 复制仓库地址
+        </button>
+        <a id="modal-link" href="https://github.com" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center gap-1.5">
+          前往 GitHub 仓库 ↗
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast 提示 -->
+  <div id="toast-msg">提示信息</div>
+
+  <script>
+    // ==================== 20 个 GitHub 仓库完整知识库 ====================
+    const REPOS_DATA = {
+      "01": {
+        name: "cursor/plugins",
+        stars: "★ 22.5K",
+        stage: "Stage 1 · 团队初始化",
+        color: "#7C3AED",
+        desc: "承载 poteto 专属的技能包组合（pstack），在项目初始化阶段一键配置所有 Agent 所需的基础规则、提示词模板与工作流脚手架。",
+        cmd: "/setup-pstack"
+      },
+      "02": {
+        name: "poteto/noodle",
+        stars: "★ 870",
+        stage: "Stage 1 · 多智能体编排",
+        color: "#7C3AED",
+        desc: "轻量级多智能体编排框架，直接接入 dr eggbot，让架构师 Bot 能够基于标准化 Skills 调度并管理下游多个专职 Bot。",
+        cmd: "plugs into: dr eggbot"
+      },
+      "03": {
+        name: "anthropics/skills",
+        stars: "★ 206K",
+        stage: "Stage 1 · 技能标准格式",
+        color: "#7C3AED",
+        desc: "Anthropic 推出的标准化 Agent 技能封装格式（每个技能包含 SKILL.md 说明文档与配套执行脚本），实现技能在不同 Bot 之间的无缝复制与共享。",
+        cmd: "SKILL.md + scripts/ per skill"
+      },
+      "04": {
+        name: "poteto/brainmaxxing",
+        stars: "★ 461",
+        stage: "Stage 1 · 记忆与自我进化",
+        color: "#7C3AED",
+        desc: "为所有 Bot 提供持久化跨会话记忆与技能迭代能力，避免重复踩坑，随着合并 PR 数量增加不断沉淀项目隐性知识。",
+        cmd: "plugs into: every bot"
+      },
+      "05": {
+        name: "poteto/how",
+        stars: "★ 1.1K",
+        stage: "Stage 2 · 全局架构理解",
+        color: "#059669",
+        desc: "专门用于解释代码库整体架构与模块职责的技能插件。在 Matcha 拆分任务前接入，确保任务切片严格遵循现有系统边界。",
+        cmd: "plugs into: Matcha, before the split"
+      },
+      "06": {
+        name: "modelcontextprotocol/servers",
+        stars: "★ 92.7K",
+        stage: "Stage 2 · 基础 MCP 工具集",
+        color: "#059669",
+        desc: "MCP 官方参考服务器集合，为技术负责人 Matcha 和下游编码 Bot 提供文件系统读写、Git 操作、网页抓取与上下文记忆能力。",
+        cmd: "filesystem · git · fetch · memory"
+      },
+      "07": {
+        name: "github/github-mcp-server",
+        stars: "★ 35.1K",
+        stage: "Stage 2 · GitHub 平台集成",
+        color: "#059669",
+        desc: "GitHub 官方 MCP 服务器，使 Bot 能够原生创建分支、提交 Pull Request、读取 Issue 上下文以及查询 GitHub Actions 运行状态。",
+        cmd: "issues · PRs · actions toolsets"
+      },
+      "08": {
+        name: "sverweij/dependency-cruiser",
+        stars: "★ 7.5K",
+        stage: "Layer 1 · 架构依赖边界",
+        color: "#0F172A",
+        desc: "在代码层面强制校验模块之间的依赖关系（例如禁止渲染进程直接引入主进程模块），从物理结构上杜绝 AI 走捷径写耦合代码。",
+        cmd: "npx depcruise src"
+      },
+      "09": {
+        name: "oxc-project/oxc",
+        stars: "★ 23.9K",
+        stage: "Layer 2 · 极速静态检查",
+        color: "#0F172A",
+        desc: "基于 Rust 编写的高性能 JavaScript/TypeScript 工具链，其 oxlint 能在毫秒级内完成代码规范扫描，给 AI 提供近乎实时的反馈。",
+        cmd: "npx oxlint"
+      },
+      "10": {
+        name: "webpro-nl/knip",
+        stars: "★ 12.8K",
+        stage: "Layer 2 · 死代码自动清理",
+        color: "#0F172A",
+        desc: "自动检测并清理项目中未使用的文件、导出变量和冗余 npm 依赖，防止 AI 在多轮重构中堆积大量废弃代码。",
+        cmd: "npx knip"
+      },
+      "11": {
+        name: "evilmartians/lefthook",
+        stars: "★ 9.3K",
+        stage: "Layer 2 · 本地 Git 门禁",
+        color: "#0F172A",
+        desc: "快速且可并行的 Git Hooks 管理器，确保每次 git push 前都在本地强制跑通 Lint 与依赖检查，拦截低级错误。",
+        cmd: "lefthook install"
+      },
+      "12": {
+        name: "nektos/act",
+        stars: "★ 72.9K",
+        stage: "Layer 2 · 本地模拟 CI",
+        color: "#0F172A",
+        desc: "允许开发者和 Agent 在本地容器环境中直接运行 GitHub Actions 工作流，无需反复推送远程等待 CI 排队即可验证构建是否通过。",
+        cmd: "act pull_request"
+      },
+      "13": {
+        name: "semgrep/semgrep",
+        stars: "★ 18.3K",
+        stage: "Layer 3 · 确定性自定义规则",
+        color: "#E11D48",
+        desc: "轻量级静态代码分析引擎。将团队踩过的坑沉淀为确定性的 AST 规则（而非容易被 AI 遗忘的 Prompt），精准拦截特定反模式。",
+        cmd: "semgrep scan --config rules/"
+      },
+      "14": {
+        name: "reviewdog/reviewdog",
+        stars: "★ 9.8K",
+        stage: "Layer 4 · 自动 PR 行内评审",
+        color: "#E11D48",
+        desc: "把各类 Linter、Knip 和 Semgrep 的检测结果转化为标准的 GitHub Pull Request 行内评论，让 review bot 精准指出问题代码行。",
+        cmd: "reviewdog -reporter=github-pr-review"
+      },
+      "15": {
+        name: "poteto/verification-skill-example",
+        stars: "★ 251",
+        stage: "Layer 5 · 验证技能与功能地图",
+        color: "#0284C7",
+        desc: "定义端到端验证技能规范，并在每次自动化测试执行后动态更新产品的功能覆盖地图（Feature Map），确保核心路径无遗漏。",
+        cmd: "Atlas demo app"
+      },
+      "16": {
+        name: "ChromeDevTools/chrome-devtools-mcp",
+        stars: "★ 62.2K",
+        stage: "Layer 5 · 真实浏览器驱动",
+        color: "#0284C7",
+        desc: "通过 MCP 协议让 QA bot 直接连接并操控真实的 Chrome 浏览器实例，查看控制台报错、网络请求、DOM 状态与渲染性能。",
+        cmd: "npx chrome-devtools-mcp@latest"
+      },
+      "17": {
+        name: "microsoft/playwright-mcp",
+        stars: "★ 40.8K",
+        stage: "Layer 5 · 自动化交互与快照",
+        color: "#0284C7",
+        desc: "微软官方 Playwright MCP 服务器，支持结构化无障碍树操作、模拟用户点击输入、截取界面快照以及自动断言页面状态。",
+        cmd: "npx @playwright/mcp@latest"
+      },
+      "18": {
+        name: "GoogleChrome/lighthouse",
+        stars: "★ 31.3K",
+        stage: "Layer 5 · 性能与帧率门禁",
+        color: "#0284C7",
+        desc: "自动化网页性能与可访问性审计工具，硬性卡控渲染帧率预算（60fps 下每帧 ≤16ms，120fps 下 ≤8ms），防止新功能拖慢界面。",
+        cmd: "npx lighthouse <preview-url>"
+      },
+      "19": {
+        name: "korotovsky/slack-mcp-server",
+        stars: "★ 1.9K",
+        stage: "Outer Loop · Slack 消息监听",
+        color: "#C026D3",
+        desc: "接入团队 Slack 频道，当出现线上反馈或异常讨论串时自动唤醒外环哨兵 Scout，将非结构化对话转化为可执行的修复任务。",
+        cmd: "plugs into: scout (reads threads)"
+      },
+      "20": {
+        name: "renovatebot/renovate",
+        stars: "★ 23.4K",
+        stage: "Outer Loop · 自动化依赖维护",
+        color: "#C026D3",
+        desc: "按周定时扫描项目第三方依赖更新，自动发起依赖升级 PR 并交由整套 5 层信任防线自动验证，保持代码库长期健康。",
+        cmd: "renovate.json · weekly"
+      }
+    };
+
+    let currentRepoUrl = "";
+
+    function openRepoModal(id) {
+      const repo = REPOS_DATA[id];
+      if (!repo) return;
+      currentRepoUrl = `https://github.com/${repo.name}`;
+      document.getElementById("modal-badge").textContent = id;
+      document.getElementById("modal-badge").style.backgroundColor = repo.color;
+      document.getElementById("modal-stars").textContent = repo.stars;
+      document.getElementById("modal-stage").textContent = repo.stage;
+      document.getElementById("modal-title").textContent = repo.name;
+      document.getElementById("modal-desc").textContent = repo.desc;
+      document.getElementById("modal-cmd").textContent = repo.cmd;
+      document.getElementById("modal-link").href = currentRepoUrl;
+
+      const modal = document.getElementById("repo-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeRepoModal() {
+      const modal = document.getElementById("repo-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function copyRepoUrl() {
+      if (!currentRepoUrl) return;
+      const tempInput = document.createElement("input");
+      tempInput.value = currentRepoUrl;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      document.execCommand("copy");
+      document.body.removeChild(tempInput);
+      showToast(`已复制仓库链接：${currentRepoUrl}`);
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById("toast-msg");
+      toast.textContent = msg;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 2600);
+    }
+
+    // ==================== 视图过滤高亮逻辑 ====================
+    function setFilter(group) {
+      document.querySelectorAll(".filter-btn").forEach(btn => {
+        btn.classList.remove("bg-slate-900", "text-white", "shadow-sm");
+        btn.classList.add("text-slate-700");
+      });
+      const activeBtn = document.getElementById(`btn-filter-${group}`);
+      if (activeBtn) {
+        activeBtn.classList.add("bg-slate-900", "text-white", "shadow-sm");
+        activeBtn.classList.remove("text-slate-700");
+      }
+
+      const items = document.querySelectorAll("[data-group]");
+      items.forEach(el => {
+        if (group === "all") {
+          el.classList.remove("dimmed", "highlighted");
+        } else {
+          const groups = el.getAttribute("data-group").split(" ");
+          if (groups.includes(group)) {
+            el.classList.remove("dimmed");
+            el.classList.add("highlighted");
+          } else {
+            el.classList.add("dimmed");
+            el.classList.remove("highlighted");
+          }
+        }
+      });
+    }
+
+    // ==================== 画布缩放控制 ====================
+    function setZoom(level) {
+      const board = document.getElementById("diagram-board");
+      const viewport = document.getElementById("canvas-viewport");
+      document.querySelectorAll(".zoom-btn").forEach(b => {
+        b.classList.remove("bg-white", "text-slate-900", "shadow-sm");
+        b.classList.add("text-slate-700");
+      });
+      const activeBtn = document.getElementById(`zoom-${level}`);
+      if (activeBtn) {
+        activeBtn.classList.add("bg-white", "text-slate-900", "shadow-sm");
+        activeBtn.classList.remove("text-slate-700");
+      }
+
+      let scale = 1;
+      if (level === "fit") {
+        const availW = viewport.clientWidth - 48;
+        scale = Math.min(1, Math.max(0.45, availW / 1560));
+      } else {
+        scale = Number(level);
+      }
+
+      board.style.transform = `scale(${scale})`;
+      // 同步调整容器占位高度避免底部空白过多
+      const unscaledH = board.offsetHeight;
+      board.style.marginBottom = `${(scale - 1) * unscaledH}px`;
+    }
+
+    // ==================== 精密 SVG 连线绘制引擎 ====================
+    function getBox(id) {
+      const board = document.getElementById("diagram-board");
+      const el = document.getElementById(id);
+      if (!board || !el) return null;
+      const bRect = board.getBoundingClientRect();
+      const eRect = el.getBoundingClientRect();
+      // 抵消当前 transform scale 的影响
+      const style = window.getComputedStyle(board);
+      const matrix = new DOMMatrixReadOnly(style.transform);
+      const scale = matrix.a || 1;
+
+      const left = (eRect.left - bRect.left) / scale;
+      const top = (eRect.top - bRect.top) / scale;
+      const width = eRect.width / scale;
+      const height = eRect.height / scale;
+
+      return {
+        left,
+        top,
+        right: left + width,
+        bottom: top + height,
+        cx: left + width / 2,
+        cy: top + height / 2,
+        width,
+        height
+      };
+    }
+
+    function drawConnectors() {
+      const svg = document.getElementById("connectors-svg");
+      const board = document.getElementById("diagram-board");
+      if (!svg || !board) return;
+
+      const style = window.getComputedStyle(board);
+      const matrix = new DOMMatrixReadOnly(style.transform);
+      const scale = matrix.a || 1;
+      const totalH = board.getBoundingClientRect().height / scale;
+      svg.setAttribute("viewBox", `0 0 1560 ${totalH}`);
+      svg.style.height = `${totalH}px`;
+
+      const defs = `
+        <defs>
+          <marker id="arrow-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+            <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#475569"/>
+          </marker>
+          <marker id="arrow-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+            <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#7C3AED"/>
+          </marker>
+          <marker id="arrow-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+            <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#059669"/>
+          </marker>
+          <marker id="arrow-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+            <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#D97706"/>
+          </marker>
+          <marker id="arrow-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+            <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#E11D48"/>
+          </marker>
+          <marker id="arrow-sky" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+            <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#0284C7"/>
+          </marker>
+          <marker id="arrow-pink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#C026D3"/>
+          </marker>
+        </defs>
+      `;
+
+      let paths = "";
+
+      const human = getBox("card-human");
+      const spec = getBox("card-spec");
+      const eggbot = getBox("card-eggbot");
+      const spawn = getBox("stage1-spawn");
+      const r01 = getBox("repo-01");
+      const r02 = getBox("repo-02");
+      const r03 = getBox("repo-03");
+      const r04 = getBox("repo-04");
+      const r05 = getBox("repo-05");
+      const matcha = getBox("card-matcha");
+      const r06 = getBox("repo-06");
+      const r07 = getBox("repo-07");
+      const plan = getBox("card-plan");
+      const engSync = getBox("eng-sync");
+      const engUi = getBox("eng-ui");
+      const engPerf = getBox("eng-perf");
+      const layers12 = getBox("layers12-section");
+      const r13 = getBox("repo-13");
+      const reviewbot = getBox("card-reviewbot");
+      const r14 = getBox("repo-14");
+      const r16 = getBox("repo-16");
+      const r18 = getBox("repo-18");
+      const qabot = getBox("card-qabot");
+      const proven = getBox("card-proven");
+      const r19 = getBox("repo-19");
+      const r20 = getBox("repo-20");
+      const scout = getBox("card-scout");
+      const prCard = getBox("card-pr");
+
+      // 1. 人类 & spec -> dr eggbot
+      if (human && eggbot) {
+        paths += `<path d="M ${human.right} ${human.cy} L ${eggbot.left - 4} ${eggbot.top + 65}" stroke="#475569" stroke-width="2.5" fill="none" marker-end="url(#arrow-slate)"/>`;
+      }
+      if (spec && eggbot) {
+        paths += `<path d="M ${spec.right} ${spec.cy} L ${eggbot.left - 4} ${eggbot.bottom - 55}" stroke="#D97706" stroke-width="2" stroke-dasharray="5,4" fill="none" marker-end="url(#arrow-amber)"/>`;
+      }
+
+      // 2. dr eggbot <-> Repos 01-04 (虚线集成)
+      if (eggbot && r01 && r02 && r03 && r04) {
+        [r01, r02, r03, r04].forEach((r, idx) => {
+          const yAnchor = eggbot.top + 45 + idx * 42;
+          paths += `<path d="M ${eggbot.right} ${yAnchor} C ${eggbot.right + 25} ${yAnchor}, ${r.left - 25} ${r.cy}, ${r.left} ${r.cy}" stroke="#7C3AED" stroke-width="2" stroke-dasharray="5,4" fill="none"/>`;
+        });
+      }
+
+      // 3. dr eggbot -> spawn -> Matcha
+      if (eggbot && spawn && matcha) {
+        paths += `<path d="M ${eggbot.cx} ${eggbot.bottom} L ${spawn.cx} ${spawn.top - 2}" stroke="#7C3AED" stroke-width="2.5" fill="none" marker-end="url(#arrow-purple)"/>`;
+        paths += `<path d="M ${spawn.cx} ${spawn.bottom} L ${matcha.cx} ${matcha.top - 4}" stroke="#059669" stroke-width="2.5" fill="none" marker-end="url(#arrow-emerald)"/>`;
+      }
+
+      // 4. Repo 05 -> Matcha, Matcha <-> Repos 06/07 & plan
+      if (r05 && matcha) {
+        paths += `<path d="M ${r05.right} ${r05.cy} L ${matcha.left - 4} ${matcha.cy}" stroke="#059669" stroke-width="2" stroke-dasharray="5,4" fill="none" marker-end="url(#arrow-emerald)"/>`;
+      }
+      if (matcha && r06 && plan) {
+        paths += `<path d="M ${matcha.right} ${matcha.top + 55} L ${r06.left} ${r06.cy}" stroke="#059669" stroke-width="2" stroke-dasharray="5,4" fill="none"/>`;
+        paths += `<path d="M ${matcha.right} ${matcha.bottom - 55} L ${plan.left} ${plan.cy}" stroke="#059669" stroke-width="2" stroke-dasharray="5,4" fill="none"/>`;
+      }
+
+      // 5. Matcha -> 三个 Eng Bots (Slice A, B, C)
+      if (matcha && engSync && engUi && engPerf) {
+        const splitY = matcha.bottom + 24;
+        paths += `<path d="M ${matcha.cx} ${matcha.bottom} L ${matcha.cx} ${splitY}" stroke="#059669" stroke-width="2.5" fill="none"/>`;
+        paths += `<path d="M ${engSync.cx} ${splitY} L ${engPerf.cx} ${splitY}" stroke="#D97706" stroke-width="2.5" fill="none"/>`;
+        paths += `<path d="M ${engSync.cx} ${splitY} L ${engSync.cx} ${engSync.top - 4}" stroke="#D97706" stroke-width="2.5" fill="none" marker-end="url(#arrow-amber)"/>`;
+        paths += `<path d="M ${engUi.cx} ${splitY} L ${engUi.cx} ${engUi.top - 4}" stroke="#D97706" stroke-width="2.5" fill="none" marker-end="url(#arrow-amber)"/>`;
+        paths += `<path d="M ${engPerf.cx} ${splitY} L ${engPerf.cx} ${engPerf.top - 4}" stroke="#D97706" stroke-width="2.5" fill="none" marker-end="url(#arrow-amber)"/>`;
+      }
+
+      // 6. 三个 Eng Bots -> Layers 1-2
+      if (engSync && engUi && engPerf && layers12) {
+        [engSync, engUi, engPerf].forEach(bot => {
+          paths += `<path d="M ${bot.cx} ${bot.bottom} L ${bot.cx} ${layers12.top - 4}" stroke="#475569" stroke-width="2.5" fill="none" marker-end="url(#arrow-slate)"/>`;
+        });
+      }
+
+      // 7. Layers 1-2 -> review bot, 以及 Repos 13/14 虚线连接
+      if (layers12 && reviewbot && r13 && r14) {
+        paths += `<path d="M ${reviewbot.cx} ${layers12.bottom} L ${reviewbot.cx} ${reviewbot.top - 4}" stroke="#E11D48" stroke-width="2.5" fill="none" marker-end="url(#arrow-rose)"/>`;
+        paths += `<path d="M ${r13.right} ${r13.cy} L ${reviewbot.left} ${reviewbot.cy}" stroke="#E11D48" stroke-width="2" stroke-dasharray="5,4" fill="none"/>`;
+        paths += `<path d="M ${reviewbot.right} ${reviewbot.cy} L ${r14.left} ${r14.cy}" stroke="#E11D48" stroke-width="2" stroke-dasharray="5,4" fill="none"/>`;
+      }
+
+      // 8. review bot -> QA bot -> proven? -> PR
+      if (reviewbot && qabot && proven && prCard && r16 && r18) {
+        paths += `<path d="M ${reviewbot.cx} ${reviewbot.bottom} L ${qabot.cx} ${qabot.top - 4}" stroke="#0284C7" stroke-width="2.5" fill="none" marker-end="url(#arrow-sky)"/>`;
+        paths += `<path d="M ${r16.right} ${r16.cy} L ${qabot.left} ${qabot.top + 50}" stroke="#0284C7" stroke-width="2" stroke-dasharray="5,4" fill="none"/>`;
+        paths += `<path d="M ${r18.right} ${r18.cy} L ${qabot.left} ${qabot.bottom - 50}" stroke="#0284C7" stroke-width="2" stroke-dasharray="5,4" fill="none"/>`;
+
+        // QA bot -> 菱形右角
+        paths += `<path d="M ${qabot.right} ${qabot.cy} L ${proven.left - 18} ${proven.cy}" stroke="#0284C7" stroke-width="2.5" fill="none" marker-end="url(#arrow-sky)"/>`;
+
+        // 菱形下角 -> PR 卡片 (YES)
+        paths += `<path d="M ${proven.cx} ${proven.bottom + 18} L ${prCard.cx} ${prCard.top - 4}" stroke="#059669" stroke-width="2.8" fill="none" marker-end="url(#arrow-emerald)"/>`;
+        paths += `
+          <rect x="${proven.cx - 28}" y="${proven.bottom + 24}" width="56" height="22" rx="6" fill="#D1FAE5" stroke="#059669" stroke-width="1.5"/>
+          <text x="${proven.cx}" y="${proven.bottom + 39}" text-anchor="middle" font-family="Fira Code, sans-serif" font-size="11" font-weight="800" fill="#065F46">YES ✓</text>
+        `;
+
+        // 9. 右侧打回重试环路 (NO -> 回到 Eng Bots)
+        if (engPerf) {
+          const rightRailX = 1528;
+          paths += `<path d="M ${proven.right + 18} ${proven.cy} L ${rightRailX} ${proven.cy} L ${rightRailX} ${engPerf.cy} L ${engPerf.right + 6} ${engPerf.cy}" stroke="#0284C7" stroke-width="2.2" stroke-dasharray="6,4" fill="none" marker-end="url(#arrow-sky)"/>`;
+          paths += `
+            <rect x="${proven.right + 22}" y="${proven.cy - 12}" width="44" height="22" rx="6" fill="#FFE4E6" stroke="#E11D48" stroke-width="1.5"/>
+            <text x="${proven.right + 44}" y="${proven.cy + 3}" text-anchor="middle" font-family="Fira Code, sans-serif" font-size="11" font-weight="800" fill="#9F1239">NO ↺</text>
+          `;
+          // 沿右侧轨道垂直文字标注
+          const midRightY = (proven.cy + engPerf.cy) / 2;
+          paths += `
+            <text x="${rightRailX + 12}" y="${midRightY}" text-anchor="middle" transform="rotate(90, ${rightRailX + 12}, ${midRightY})" font-family="Noto Sans SC, sans-serif" font-size="12" font-weight="700" fill="#0369A1">
+              未通过 → 打回开发节点重写（最多循环 3 轮，仍失败则通知人类）
+            </text>
+          `;
+        }
+      }
+
+      // 10. 底部 Scout 外环哨兵连接 + 左侧全闭环回到 Matcha
+      if (r19 && r20 && scout && matcha) {
+        paths += `<path d="M ${r19.right} ${r19.cy} L ${scout.left} ${scout.top + 35}" stroke="#C026D3" stroke-width="2" stroke-dasharray="5,4" fill="none"/>`;
+        paths += `<path d="M ${r20.right} ${r20.cy} L ${scout.left} ${scout.bottom - 35}" stroke="#C026D3" stroke-width="2" stroke-dasharray="5,4" fill="none"/>`;
+
+        const leftRailX = 28;
+        paths += `<path d="M ${scout.cx} ${scout.bottom} L ${scout.cx} ${scout.bottom + 18} L ${leftRailX} ${scout.bottom + 18} L ${leftRailX} ${matcha.cy} L ${matcha.left - 6} ${matcha.cy}" stroke="#C026D3" stroke-width="2.5" stroke-dasharray="7,5" fill="none" marker-end="url(#arrow-pink)"/>`;
+
+        const midLeftY = (scout.bottom + matcha.cy) / 2;
+        paths += `
+          <text x="${leftRailX - 11}" y="${midLeftY}" text-anchor="middle" transform="rotate(-90, ${leftRailX - 11}, ${midLeftY})" font-family="Noto Sans SC, sans-serif" font-size="12.5" font-weight="800" fill="#A21CAF">
+            外环闭环：Slack 讨论串 / Sentry 线上告警 → Matcha 接收新任务 → 整条流水线再次启动
+          </text>
+        `;
+      }
+
+      svg.innerHTML = defs + paths;
+    }
+
+    // ==================== 导出高清 PNG 长图功能 ====================
+    function exportHighResPNG() {
+      showToast("正在生成高清 PNG 架构图，请稍候...");
+      // 动态加载 html2canvas 实现一键高清截图导出
+      if (window.html2canvas) {
+        renderAndDownloadPNG();
+        return;
+      }
+      const script = document.createElement("script");
+      script.src = "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js";
+      script.onload = renderAndDownloadPNG;
+      script.onerror = () => showToast("导出库加载失败，请直接使用浏览器截图");
+      document.body.appendChild(script);
+    }
+
+    function renderAndDownloadPNG() {
+      const board = document.getElementById("diagram-board");
+      const prevTransform = board.style.transform;
+      const prevMargin = board.style.marginBottom;
+      board.style.transform = "scale(1)";
+      board.style.marginBottom = "0px";
+      drawConnectors();
+
+      window.html2canvas(board, {
+        scale: 2, // 2倍超清视网膜分辨率 (3120px 宽)
+        backgroundColor: "#F8FAFC",
+        useCORS: true,
+        logging: false
+      }).then(canvas => {
+        board.style.transform = prevTransform;
+        board.style.marginBottom = prevMargin;
+        drawConnectors();
+
+        const link = document.createElement("a");
+        link.download = "Grok-Bot-软件工厂-20个GitHub仓库中文架构图.png";
+        link.href = canvas.toDataURL("image/png");
+        link.click();
+        showToast("✅ 高清 PNG 架构图已开始下载！");
+      }).catch(() => {
+        board.style.transform = prevTransform;
+        board.style.marginBottom = prevMargin;
+        showToast("导出遇到浏览器限制，请尝试使用系统截图工具");
+      });
+    }
+
+    // 页面加载及字体就绪后精确绘制连线
+    window.addEventListener("load", () => {
+      drawConnectors();
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(drawConnectors);
+      }
+    });
+    window.addEventListener("resize", () => {
+      drawConnectors();
+    });
+  </script>
+</body>
+</html>

@@ -50,5 +50,6 @@
 | 32 | **DeepSeek Super-agent 工程学习手册** | 从单次会话到持续协作的 Agent 系统 — Router/Worker 双层架构、事件驱动与两级过滤、Thread 与直通、Inline & Spill、Watchdog 外部控制回路、消融实验数据解读、Java/Workflow 工程映射（含 14 张自绘图 + 官方信息图） | [查看 →](/notes/super-agent-handbook/) |
 | 33 | **构建 Proactive Agents 工程学习手册** | 基于 LangChain《What We've Learned Building Proactive Agents》— 三类唤醒来源与 Watch 对象、Seed/Feedback/Outcomes 记忆生命周期、Dreaming 记忆治理（Salience/Expiry/Duplication）、行动决策矩阵、审阅工作台字段、Personal AI 架构映射与 Java Workflow 接入、主动智能评测指标（含 7 张自绘图 + 总结信息图） | [查看 →](/notes/langchain-proactive-handbook/) |
 | 34 | **Building Persistent Agents：长期目标型 Agent 工程学习笔记** | LangChain 白皮书研读：四大支柱、设计／观测／治理、跨 Run 恢复与结果核验、Java Workflow 最小接入与回放验收 | [查看 →](/notes/langchain-persistent-handbook/) |
+| 35 | **Grok Bot 软件工厂：架构图与使用说明** | 从简报、并行开发到可审阅的 PR：五层检查、预发验证和最小试点 | [文字说明 →](/notes/grok-bot-software-factory/) · [交互图 →](/notes/grok-bot-software-factory/architecture.html) |
 
 *自动更新于 GitHub Pages*
