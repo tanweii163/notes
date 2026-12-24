@@ -4,7 +4,7 @@
 > **论文**：[Agentic Software: How AI Agents Are Restructuring the Software Paradigm](https://arxiv.org/pdf/2606.05608)  
 > **作者**：Zhenfeng Cao；Lingxi Intelligent Investment (Shenzhen) Development Co., Ltd.  
 > **版本**：arXiv:2606.05608v2，2026 年 6 月 4 日首次提交，6 月 10 日修订，[版本记录](https://arxiv.org/abs/2606.05608v2)。15 页，2 幅图，3 张表。  
-> **阅读方式**：第一部分依照作者的八个章节解读论述、公式、原图与数据；第二部分才讨论证据边界与工程启发。本文不是逐字翻译，也没有复现实验。原文图表均从 v2 PDF 高清裁切，无内容修改，[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 授权。
+> **阅读方式**：第一部分依照作者的八个章节解读论述、公式、原图与数据；第二部分才讨论证据边界与工程启发。本文不是逐字翻译，也没有复现实验。原文图表均从 v2 PDF 高清裁切，无内容修改；五幅标注“解读图”的补充图按原文定义、公式与流程绘制，非论文原图。[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 授权。
 
 [返回 Notes 首页](/notes/) · [Agent Harness 论文研读](/notes/agent-harness-survey/) · [长期目标型 Agent](/notes/langchain-persistent-handbook/)
 
@@ -39,13 +39,9 @@
 
 作者定义传统软件系统如下：
 
-```text
-S = (C, D, E)
+[![传统软件三元组 S = (C, D, E)：计算资源、决策规则、运行环境](figures/explain-traditional-system.svg)](figures/explain-traditional-system.svg)
 
-C：计算资源，如 CPU、内存、I/O
-D：源码中预先定义的确定性决策规则
-E：读取输入、执行 D 并产生输出的运行环境
-```
+*解读图 1 · 据原文 Definition 2.1 绘制，非论文原图。* **S = (C, D, E)**：C 为 CPU、内存、I/O 等计算资源；D 为源码中预定义的确定性规则；E 为读取输入、执行 D 并产生输出的环境。
 
 按作者的定义，传统软件的关键特性是 **D 在执行之前已经确定**。每当软件新增功能、修复问题、适应环境变化，开发者就需要经过理解需求、定位对应逻辑、修改规则与回归验证。
 
@@ -60,10 +56,9 @@ E：读取输入、执行 D 并产生输出的运行环境
 
 原文命题 2.1 用组件连接关系表达潜在复杂性。设系统有 n 个组件，每对组件均可连接或不连接：
 
-```text
-可能的连接边数 = n × (n − 1) / 2
-可能的拓扑数  = 2^(n × (n − 1) / 2)
-```
+[![潜在的组件连接组合：n 个组件有 n(n−1)/2 条可能边，每条边可以存在或不存在](figures/explain-complexity-scaling.svg)](figures/explain-complexity-scaling.svg)
+
+*解读图 2 · 据原文 Proposition 2.1 绘制，示例数字按公式计算。* 若可能边数为 m = n(n−1)/2，则可能拓扑数为 2 的 m 次方。
 
 例如 10 个组件最多有 45 对关系，理论上可组成 2^45 种无向连接拓扑。作者由此论证，潜在交互组合增长很快，而人的认知能力不会随系统规模同步增长。模块化与封装可以减轻负担，但作者认为仍然没有从根本上改变这种规模矛盾。
 
@@ -71,21 +66,15 @@ E：读取输入、执行 D 并产生输出的运行环境
 
 作者将 Agent 定义为四元组：
 
-```text
-A = (M, T, 𝓜, Π)
+[![Agent 四元组：M 推理模型、T 工具集合、𝓜 记忆系统、Π 规划机制](figures/explain-agent-system.svg)](figures/explain-agent-system.svg)
 
-M：提供推理与决策的 LLM
-T：可执行工具集合，例如解释器、API、数据库、文件系统
-𝓜：记忆系统，比如当前上下文和长期存储
-Π：将用户意图转成行动序列的规划机制
-```
+*解读图 3 · 据原文 Definition 2.2 绘制。* **A = (M, T, 𝓜, Π)**：M 提供推理与决策；T 包含解释器、API、数据库、文件等工具；𝓜 管理当前上下文和长期存储；Π 把用户意图转成行动序列。
 
 执行的基本机制是迭代：
 
-```text
-a_t     ← M(s_t, 𝓜)   根据当前状态和记忆产生动作
-s_(t+1) ← exec(a_t)    执行动作，获得下一状态
-```
+[![Agent 的状态迭代：当前状态和记忆，经模型产生动作，执行后形成下一状态并循环](figures/explain-agent-iteration.svg)](figures/explain-agent-iteration.svg)
+
+*解读图 4 · 据原文 §2.3 的状态迭代公式绘制。* aₜ ← M(sₜ, 𝓜) 表示模型根据当前状态与记忆选择动作；sₜ₊₁ ← exec(aₜ) 表示执行后进入下一状态。
 
 模型既可以调用已存在的工具，也可以为当前任务生成临时代码，并根据执行反馈继续调整下一步。对作者来说，这才是和传统系统最本质的区别：**决定解决路径的逻辑，可以针对任务在运行期形成。**
 
@@ -133,15 +122,9 @@ s_(t+1) ← exec(a_t)    执行动作，获得下一状态
 
 原文所设想的任务交付过程，在逻辑上是：
 
-```text
-人：提出目标和约束
-        ↓
-Agent：理解 → 规划 → 调用工具 / 生成代码 → 执行 → 验证
-        ↓
-结果：交付给人
-        ↓
-人：审核结果并给予反馈
-```
+[![软件辅助开发链路与 Agent 直接交付链路对比](figures/explain-agent-delivery.svg)](figures/explain-agent-delivery.svg)
+
+*解读图 5 · 据原文 §3.2–3.3 绘制。* 传统路径由 AI 辅助构建软件再由软件产生结果；作者设想 Agent 路径中，人提出目标与约束，Agent 自主规划、执行和验证，最后人审核结果并反馈。
 
 在这种形态中，临时代码、查询和可视化不再是必须由用户购买、安装和管理的独立软件产品，而成为完成目标使用的工具。Agent 同时承担了部分软件系统和软件操作者的角色。
 
@@ -320,4 +303,4 @@ Agent：理解 → 规划 → 调用工具 / 生成代码 → 执行 → 验证
 - [Kumar、Ramagopal，Agentic Engineering](https://www.langchain.com/blog/agentic-engineering-redefining-software-engineering)
 - [Nous Research，Hermes Agent](https://github.com/NousResearch/hermes-agent)
 
-> **图表来源声明**：文中标注“论文原图/原表”的 5 个 PNG 取自 Zhenfeng Cao, *Agentic Software*, arXiv:2606.05608v2, pp.5、7、8、10、11；授权 CC BY 4.0。仅进行裁切和高清渲染，无改绘。原论文保留所有归属与许可信息。独立评论部分的两幅 SVG 为本笔记绘制。
+> **图表来源声明**：文中标注“论文原图/原表”的 5 个 PNG 取自 Zhenfeng Cao, *Agentic Software*, arXiv:2606.05608v2, pp.5、7、8、10、11；授权 CC BY 4.0。仅进行裁切和高清渲染，无改绘。原论文保留所有归属与许可信息。第一部分的五幅解读 SVG 依据原文机制绘制，独立评论部分的两幅 SVG 为本笔记的独立推演；均非论文原图。
